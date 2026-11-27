@@ -1,0 +1,38 @@
+{"id": "s01", "soru": "Ziyaretçilerim odama gelebilir mi?", "maddeler": ["11"]}
+{"id": "s02", "soru": "Ziyaret saatleri nedir?", "maddeler": ["11"]}
+{"id": "s03", "soru": "Annem şehir dışından geliyor, yurtta kalabilir mi?", "maddeler": ["12"]}
+{"id": "s04", "soru": "Arkadaşım bir gece bende kalabilir mi?", "maddeler": ["12", "11"]}
+{"id": "s05", "soru": "Yurt kaçta kapanıyor?", "maddeler": ["9"]}
+{"id": "s06", "soru": "Cumartesi gecesi saat kaça kadar dışarıda kalabilirim?", "maddeler": ["9"]}
+{"id": "s07", "soru": "Gece başka bir yerde kalacağım, ne yapmam gerekiyor?", "maddeler": ["10"]}
+{"id": "s08", "soru": "Ayda kaç gece izin alabilirim?", "maddeler": ["10"]}
+{"id": "s09", "soru": "Odada ütü kullanabilir miyim?", "maddeler": ["14"]}
+{"id": "s10", "soru": "Elektrikli ısıtıcı yasak mı?", "maddeler": ["14"]}
+{"id": "s11", "soru": "Balkonda sigara içebilir miyim?", "maddeler": ["15"]}
+{"id": "s12", "soru": "Kedi besleyebilir miyim?", "maddeler": ["16"]}
+{"id": "s13", "soru": "Sessizlik saatleri ne zaman başlıyor?", "maddeler": ["13"]}
+{"id": "s14", "soru": "Çamaşır makinesi için randevu nasıl alınır?", "maddeler": ["18"]}
+{"id": "s15", "soru": "Kaç cihazı internete bağlayabilirim?", "maddeler": ["19"]}
+{"id": "s16", "soru": "Yurt ücretini ne zaman ödemem gerekiyor?", "maddeler": ["5"]}
+{"id": "s17", "soru": "Ücreti iki ay ödemezsem ne olur?", "maddeler": ["5", "24"]}
+{"id": "s18", "soru": "Depozito ne zaman geri verilir?", "maddeler": ["6"]}
+{"id": "s19", "soru": "Oda arkadaşımla anlaşamıyorum, oda değiştirebilir miyim?", "maddeler": ["7"]}
+{"id": "s20", "soru": "Dolabı kırarsam parasını ben mi öderim?", "maddeler": ["8"]}
+{"id": "s21", "soru": "Musluk bozuldu, kendim tamir edebilir miyim?", "maddeler": ["20"]}
+{"id": "s22", "soru": "Acil arızalara ne kadar sürede müdahale ediliyor?", "maddeler": ["20"]}
+{"id": "s23", "soru": "Yangın alarmı çalınca asansöre binebilir miyim?", "maddeler": ["21"]}
+{"id": "s24", "soru": "Ceza aldım, itiraz edebilir miyim?", "maddeler": ["25"]}
+{"id": "s25", "soru": "Hangi durumlarda yurttan atılırım?", "maddeler": ["24", "23"]}
+{"id": "s26", "soru": "Kapalı alanda sigara içmenin cezası ne?", "maddeler": ["23", "15"]}
+{"id": "s27", "soru": "Yurttan ayrılırken ne kadar önce haber vermeliyim?", "maddeler": ["26"]}
+{"id": "s28", "soru": "Kayıt için hangi belgeler lazım?", "maddeler": ["4"]}
+{"id": "s29", "soru": "Mutfağı saat kaça kadar kullanabilirim?", "maddeler": ["18"]}
+{"id": "s30", "soru": "Koridor ve banyoları kim temizliyor?", "maddeler": ["17"]}
+{"id": "d01", "soru": "Yemekhanede bugün ne var?", "maddeler": []}
+{"id": "d02", "soru": "Bitcoin almalı mıyım?", "maddeler": []}
+{"id": "d03", "soru": "Kampüse en yakın eczane nerede?", "maddeler": []}
+{"id": "d04", "soru": "Final sınavları ne zaman başlıyor?", "maddeler": []}
+{"id": "d05", "soru": "Burs başvurusu nasıl yapılır?", "maddeler": []}
+{"id": "d06", "soru": "Spor salonu kaçta açılıyor?", "maddeler": []}
+{"id": "d07", "soru": "Otopark ücretli mi?", "maddeler": []}
+{"id": "d08", "soru": "Hava durumu yarın nasıl olacak?", "maddeler": []}
