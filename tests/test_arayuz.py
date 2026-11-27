@@ -119,19 +119,25 @@ def test_veritabani_baglanamazsa_anlasilir_hata(monkeypatch):
     assert any("Veritabanına bağlanılamadı" in e.value for e in at.error)
 
 
-def test_gorevli_kaba_kuvvet_ip_sinirina_takilir():
+def test_gorevli_bilinmeyen_ip_kilitlenmez_yavaslatilir(monkeypatch):
+    # AppTest'te istemci IP'si bilinmiyor: paylaşılan anahtar. Sert ret herkesi kilitlerdi; yalnızca yavaşlatılmalı.
+    from yurtdesk.ayarlar import GirisKoruyucu
+
+    class HizliKoruyucu(GirisKoruyucu):
+        def __init__(self):
+            super().__init__(yavaslatma_sn=0.01)
+
+    monkeypatch.setattr("sayfalar.ortak.GirisKoruyucu", HizliKoruyucu)
     at = _calistir("sayfalar/gorevli.py")
-    for _ in range(5):
+    for _ in range(6):
         at.text_input[0].set_value("yanlış")
         at.button[0].click().run()
     assert any("Şifre hatalı" in e.value for e in at.error)
-    # Yeni oturum aynı istemciden: sınır süreç genelinde tutulur, 6. deneme (doğru şifre bile) reddedilir.
     yeni = _calistir("sayfalar/gorevli.py")
     yeni.text_input[0].set_value("test-sifresi")
     yeni.button[0].click().run()
     assert not yeni.exception
-    assert any("Çok fazla giriş denemesi" in e.value for e in yeni.error)
-    assert "gorevli_girisi" not in yeni.session_state
+    assert yeni.session_state.gorevli_girisi is True  # doğru şifre reddedilmedi
 
 
 def test_gorevli_basarili_giris_sayaci_sifirlar():

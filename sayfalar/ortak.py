@@ -8,7 +8,7 @@ from pathlib import Path
 
 import streamlit as st
 
-from yurtdesk.ayarlar import GirisKoruyucu, KayanPencere, hiz_siniri, llm_ayarli
+from yurtdesk.ayarlar import GirisKoruyucu, KayanPencere, hiz_siniri, istemci_ip, llm_ayarli
 from yurtdesk.depo import Durum, TalepDeposu, depo_olustur
 from yurtdesk.extract import ButceHatasi, CikarimSonucu, girdiyi_dogrula, ticket_cikar
 from yurtdesk.kural import kural_ile_cikar
@@ -71,8 +71,17 @@ def giris_koruyucu() -> GirisKoruyucu:
 
 def istemci_anahtari() -> str:
     """Giriş korumasının anahtarı: istemci IP'si (bilinmiyorsa ortak bir anahtar; o zaman da yalnızca gecikir)."""
-    ip = getattr(st.context, "ip_address", None)
-    return GirisKoruyucu.anahtar_normalize(ip if isinstance(ip, str) else None)
+    dogrudan = getattr(st.context, "ip_address", None)
+    try:
+        xff = st.context.headers.get("X-Forwarded-For")
+    except Exception:  # noqa: BLE001 — başlıklara erişilemeyen çalıştırma ortamları (testler)
+        xff = None
+    ip = istemci_ip(
+        dogrudan if isinstance(dogrudan, str) else None,
+        xff if isinstance(xff, str) else None,
+        guvenilir_proxy=int(os.getenv("GUVENILIR_PROXY_SAYISI", "0") or 0),
+    )
+    return GirisKoruyucu.anahtar_normalize(ip)
 
 
 @st.cache_resource(show_spinner=False)

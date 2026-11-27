@@ -95,29 +95,38 @@ def test_giris_koruyucu_ip_basina_sert_sinir():
 
     k = GirisKoruyucu(istemci_limiti=3, kuresel_limit=100, pencere_sn=300)
     # Hak şifre kontrolünden ÖNCE alınır: paralel istekler de sayılır.
-    assert [k.deneme_hakki_al("1.1.1.1", simdi=t) for t in range(4)] == [True, True, True, False]
-    assert k.deneme_hakki_al("2.2.2.2", simdi=4) is True  # başka IP etkilenmez
+    assert [k.karar("1.1.1.1", simdi=t).izin for t in range(4)] == [True, True, True, False]
+    assert k.karar("2.2.2.2", simdi=4).izin is True  # başka IP etkilenmez
     assert k.kalan_sure("1.1.1.1", simdi=10) == 290
-    assert k.deneme_hakki_al("1.1.1.1", simdi=301) is True  # pencere dolunca hak geri gelir
+    assert k.karar("1.1.1.1", simdi=301).izin is True  # pencere dolunca hak geri gelir
 
 
 def test_giris_koruyucu_basarili_giris_sayaci_sifirlar():
     from yurtdesk.ayarlar import GirisKoruyucu
 
     k = GirisKoruyucu(istemci_limiti=2, kuresel_limit=100)
-    assert k.deneme_hakki_al("ip", simdi=0) and k.deneme_hakki_al("ip", simdi=1)
-    k.basarili("ip")
-    assert k.deneme_hakki_al("ip", simdi=2) is True
+    assert k.karar("1.1.1.1", simdi=0).izin and k.karar("1.1.1.1", simdi=1).izin
+    k.basarili("1.1.1.1")
+    assert k.karar("1.1.1.1", simdi=2).izin is True
 
 
-def test_giris_koruyucu_kuresel_sinir_ve_iade():
+def test_giris_koruyucu_kuresel_sinir_reddetmez_yavaslatir():
     from yurtdesk.ayarlar import GirisKoruyucu
 
-    k = GirisKoruyucu(istemci_limiti=5, kuresel_limit=3)
-    assert all(k.deneme_hakki_al(f"ip-{i}", simdi=0) for i in range(3))
-    assert k.deneme_hakki_al("ip-yeni", simdi=1) is False
-    # Küresel red istemci hakkını tüketmemeli.
-    assert k.kalan_sure("ip-yeni", simdi=1) == 0
+    k = GirisKoruyucu(istemci_limiti=5, kuresel_limit=3, yavaslatma_sn=2)
+    for i in range(3):
+        assert k.karar(f"10.0.0.{i}", simdi=0).gecikme_sn == 0
+    karar = k.karar("10.0.0.99", simdi=1)
+    assert karar.izin is True and karar.gecikme_sn == 2  # doğru şifre reddedilmez, yalnızca gecikir
+
+
+def test_giris_koruyucu_bilinmeyen_anahtar_kilitlenmez():
+    from yurtdesk.ayarlar import BILINMEYEN_ISTEMCI, GirisKoruyucu
+
+    k = GirisKoruyucu(istemci_limiti=2, kuresel_limit=100, yavaslatma_sn=2)
+    kararlar = [k.karar(BILINMEYEN_ISTEMCI, simdi=t) for t in range(10)]
+    assert all(x.izin for x in kararlar)  # paylaşılan anahtarda sert ret yok (herkesi kilitlerdi)
+    assert kararlar[0].gecikme_sn == 0 and kararlar[-1].gecikme_sn == 2  # eşikten sonra yavaşlar
 
 
 def test_giris_koruyucu_bellek_siniri_lru():
@@ -125,9 +134,9 @@ def test_giris_koruyucu_bellek_siniri_lru():
 
     k = GirisKoruyucu(istemci_limiti=1, kuresel_limit=10_000, maks_istemci=3)
     for i in range(10):
-        k.deneme_hakki_al(f"ip-{i}", simdi=0)
+        k.karar(f"10.0.0.{i}", simdi=0)
     assert len(k._istemciler) == 3  # kesin üst sınır
-    assert list(k._istemciler) == ["ip-7", "ip-8", "ip-9"]  # en eski kayıtlar atıldı
+    assert list(k._istemciler) == ["10.0.0.7", "10.0.0.8", "10.0.0.9"]  # en eski kayıtlar atıldı
 
 
 def test_istemci_anahtari_normalizasyonu():
@@ -144,3 +153,14 @@ def test_sifre_guclu_mu():
 
     assert MIN_SIFRE_UZUNLUGU == 12
     assert sifre_yeterince_uzun("x" * 12) and not sifre_yeterince_uzun("kisa")
+
+
+def test_istemci_ip_guvenilir_proxy():
+    from yurtdesk.ayarlar import istemci_ip
+
+    xff = "6.6.6.6, 203.0.113.7, 10.1.1.1"  # sahte değer, istemci, iç proxy
+    assert istemci_ip("10.9.9.9", xff, guvenilir_proxy=0) == "10.9.9.9"  # başlık yok sayılır (sahtelenebilir)
+    assert istemci_ip("10.9.9.9", xff, guvenilir_proxy=1) == "10.1.1.1"
+    assert istemci_ip("10.9.9.9", xff, guvenilir_proxy=2) == "203.0.113.7"
+    assert istemci_ip("10.9.9.9", "1.1.1.1", guvenilir_proxy=3) is None  # zincir beklenenden kısa: güvenme
+    assert istemci_ip(None, None, guvenilir_proxy=1) is None

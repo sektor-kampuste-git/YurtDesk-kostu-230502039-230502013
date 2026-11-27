@@ -13,6 +13,7 @@ import threading
 import time
 from collections import OrderedDict, deque
 from collections.abc import Mapping
+from dataclasses import dataclass
 
 from dotenv import load_dotenv
 
@@ -27,6 +28,7 @@ AKTARILAN_ANAHTARLAR = (
     "YURTDESK_SQLITE_YOLU",
     "LLM_DAKIKA_LIMIT",
     "LLM_GUNLUK_LIMIT",
+    "GUVENILIR_PROXY_SAYISI",
 )
 
 
@@ -127,17 +129,37 @@ def sifre_yeterince_uzun(sifre: str) -> bool:
     return len(sifre) >= MIN_SIFRE_UZUNLUGU
 
 
+BILINMEYEN_ISTEMCI = "bilinmeyen"
+
+
+def istemci_ip(dogrudan_ip: str | None, x_forwarded_for: str | None, guvenilir_proxy: int = 0) -> str | None:
+    """İstemcinin IP'si. `guvenilir_proxy` = önümüzdeki güvenilir vekil sunucu sayısı.
+
+    0 ise `X-Forwarded-For` yok sayılır (istemci tarafından sahtelenebilir). N ise başlığa son N vekilin eklediği
+    girdilerden en soldaki (sağdan N'inci) alınır; zincir daha kısaysa güvenilmez ve None döner.
+    """
+    if guvenilir_proxy <= 0:
+        return dogrudan_ip or None
+    zincir = [x.strip() for x in (x_forwarded_for or "").split(",") if x.strip()]
+    return zincir[-guvenilir_proxy] if len(zincir) >= guvenilir_proxy else None
+
+
+@dataclass(frozen=True)
+class GirisKarari:
+    izin: bool
+    gecikme_sn: float = 0.0
+
+
 class GirisKoruyucu:
     """Görevli girişi için kaba kuvvet koruması.
 
-    - **IP başına sert sınır:** pencere içinde `istemci_limiti` denemeden sonra o IP reddedilir (uyutma yok;
-      sunucu iş parçacığı meşgul edilmez). Hak şifre kontrolünden ÖNCE alınır: paralel istekler de sayılır.
-    - **Küresel sınır:** çok sayıda IP'den dağıtık denemeye karşı. Yüksek tutulur; aşılırsa herkes geçici olarak
-      reddedilir (bilinen ödünleşim: saldırganın görevliyi dışarıda bırakması için ~limit/istemci_limiti farklı IP
-      gerekir; uygulamayı yeniden başlatmak sayaçları sıfırlar).
-    - Başarılı giriş o IP'nin sayacını sıfırlar. IPv6 adresleri /64 bloğu olarak gruplanır.
-    - Bellek: en fazla `maks_istemci` kayıt; dolunca en eski kullanılan (LRU) atılır.
-    Asıl savunma güçlü şifredir (en az MIN_SIFRE_UZUNLUGU karakter).
+    - **Tekil, bilinen IP'ye sert sınır:** pencere içinde `istemci_limiti` denemeden sonra yalnızca o IP reddedilir.
+      Hak şifre kontrolünden ÖNCE alınır: paralel istekler de sayılır. Başarılı giriş sayacı sıfırlar.
+    - **Paylaşılan/bilinmeyen anahtarda ve küresel sınırda yalnızca yavaşlatma:** IP bilinmiyorsa (veya herkes aynı
+      vekil IP'siyle görünüyorsa) sert ret herkesi kilitlerdi; bu durumda ve küresel eşik aşıldığında doğru şifre
+      reddedilmez, yalnızca kısa ve üst sınırlı bir gecikme uygulanır.
+    - IPv6 /64 olarak gruplanır; istemci kayıtları LRU ile kesin sınırlı.
+    Asıl savunma güçlü şifredir (en az MIN_SIFRE_UZUNLUGU karakter): saniyede birkaç denemeyle kırılamaz.
     """
 
     def __init__(
@@ -145,13 +167,18 @@ class GirisKoruyucu:
         istemci_limiti: int = 5,
         kuresel_limit: int = 200,
         pencere_sn: float = 300,
+        yavaslatma_sn: float = 2.0,
         maks_istemci: int = 10_000,
     ):
         self.istemci_limiti = istemci_limiti
         self.pencere_sn = pencere_sn
+        self.yavaslatma_sn = yavaslatma_sn
         self._maks_istemci = maks_istemci
         self._istemciler: OrderedDict[str, KayanPencere] = OrderedDict()
-        self._kuresel = KayanPencere(maks=kuresel_limit, pencere_sn=pencere_sn)
+        # Sayaç olarak kullanılır (ret yok); maks yalnızca bellek sınırıdır.
+        self._kuresel_limit = kuresel_limit
+        self._kuresel = KayanPencere(maks=max(kuresel_limit * 2, 1), pencere_sn=pencere_sn)
+        self._bilinmeyen = KayanPencere(maks=max(istemci_limiti * 4, 1), pencere_sn=pencere_sn)
         self._kilit = threading.Lock()
 
     @staticmethod
@@ -159,7 +186,7 @@ class GirisKoruyucu:
         try:
             adres = ipaddress.ip_address((ip or "").strip())
         except ValueError:
-            return "bilinmeyen"
+            return BILINMEYEN_ISTEMCI
         if adres.version == 6:
             return str(ipaddress.ip_network(f"{adres}/64", strict=False))
         return str(adres)
@@ -176,15 +203,22 @@ class GirisKoruyucu:
             self._istemciler[anahtar] = pencere
             return pencere
 
-    def deneme_hakki_al(self, anahtar: str, simdi: float | None = None) -> bool:
-        """Şifre kontrolünden önce çağrılır. False ise deneme reddedilmelidir."""
-        pencere = self._pencere(anahtar)
-        if not pencere.dene(simdi):
-            return False
-        if not self._kuresel.dene(simdi):
-            pencere.geri_al()
-            return False
-        return True
+    def karar(self, anahtar: str, simdi: float | None = None) -> GirisKarari:
+        """Şifre kontrolünden önce çağrılır: izin yoksa reddet, gecikme varsa önce bekle."""
+        gecikme = 0.0
+        if self._kuresel.sayi(simdi) >= self._kuresel_limit:
+            gecikme = self.yavaslatma_sn
+        self._kuresel.ekle(simdi)
+
+        if anahtar == BILINMEYEN_ISTEMCI:
+            if self._bilinmeyen.sayi(simdi) >= self.istemci_limiti:
+                gecikme = self.yavaslatma_sn
+            self._bilinmeyen.ekle(simdi)
+            return GirisKarari(izin=True, gecikme_sn=gecikme)
+
+        if not self._pencere(anahtar).dene(simdi):
+            return GirisKarari(izin=False)
+        return GirisKarari(izin=True, gecikme_sn=gecikme)
 
     def basarili(self, anahtar: str) -> None:
         with self._kilit:
@@ -194,9 +228,7 @@ class GirisKoruyucu:
         """Bu IP'nin yeniden deneyebilmesine kalan saniye (sınırda değilse 0)."""
         with self._kilit:
             pencere = self._istemciler.get(anahtar)
-        if pencere is None:
-            return 0.0
-        return pencere.kalan_sure(simdi)
+        return pencere.kalan_sure(simdi) if pencere is not None else 0.0
 
 
 def csv_guvenli(deger: object) -> object:

@@ -5,6 +5,7 @@ from __future__ import annotations
 import csv
 import io
 import os
+import time
 
 import streamlit as st
 from pydantic import ValidationError
@@ -31,8 +32,11 @@ if not st.session_state.get("gorevli_girisi"):
         sifre = st.text_input("Görevli şifresi", type="password")
         if st.form_submit_button("Giriş", type="primary"):
             istemci = istemci_anahtari()
-            # Hak şifre kontrolünden ÖNCE alınır; böylece paralel istekler de sınıra sayılır.
-            if not koruyucu.deneme_hakki_al(istemci):
+            # Karar şifre kontrolünden ÖNCE alınır; böylece paralel istekler de sınıra sayılır.
+            karar = koruyucu.karar(istemci)
+            if karar.gecikme_sn:  # paylaşılan/bilinmeyen IP veya küresel eşik: reddetme, yavaşlat
+                time.sleep(karar.gecikme_sn)
+            if not karar.izin:
                 dakika = max(1, round(koruyucu.kalan_sure(istemci) / 60))
                 st.error(f"Çok fazla giriş denemesi yapıldı. Lütfen yaklaşık {dakika} dakika sonra tekrar deneyin.")
             elif sifre_dogru(sifre):
