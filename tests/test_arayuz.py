@@ -24,6 +24,15 @@ def ortam(tmp_path, monkeypatch):
     import streamlit as st
 
     st.cache_resource.clear()
+    # AppTest'te istemci IP'si bilinmiyor (ortak kova). Ardışık test denemeleri kovaya takılmasın diye aralık 0;
+    # kovanın kendisi test_ayarlar.py'de ve aşağıdaki özel testte doğrulanır.
+    from yurtdesk.ayarlar import GirisKoruyucu
+
+    class TestKoruyucu(GirisKoruyucu):
+        def __init__(self):
+            super().__init__(kova_araligi_sn=0)
+
+    monkeypatch.setattr("sayfalar.ortak.GirisKoruyucu", TestKoruyucu)
     yield tmp_path / "ui.db"
 
 
@@ -119,25 +128,30 @@ def test_veritabani_baglanamazsa_anlasilir_hata(monkeypatch):
     assert any("Veritabanına bağlanılamadı" in e.value for e in at.error)
 
 
-def test_gorevli_bilinmeyen_ip_kilitlenmez_yavaslatilir(monkeypatch):
-    # AppTest'te istemci IP'si bilinmiyor: paylaşılan anahtar. Sert ret herkesi kilitlerdi; yalnızca yavaşlatılmalı.
+def test_gorevli_bilinmeyen_ip_ortak_kovadan_gecer(monkeypatch):
+    # Gerçek kova (2 sn'de 1 deneme): art arda ikinci deneme "yoğun" uyarısı alır, şifre kontrol edilmez.
     from yurtdesk.ayarlar import GirisKoruyucu
 
-    class HizliKoruyucu(GirisKoruyucu):
-        def __init__(self):
-            super().__init__(yavaslatma_sn=0.01)
-
-    monkeypatch.setattr("sayfalar.ortak.GirisKoruyucu", HizliKoruyucu)
+    monkeypatch.setattr("sayfalar.ortak.GirisKoruyucu", GirisKoruyucu)
     at = _calistir("sayfalar/gorevli.py")
-    for _ in range(6):
+    at.text_input[0].set_value("yanlış")
+    at.button[0].click().run()
+    assert any("Şifre hatalı" in e.value for e in at.error)
+    at.text_input[0].set_value("test-sifresi")
+    at.button[0].click().run()
+    assert any("yoğun" in w.value for w in at.warning)
+    assert "gorevli_girisi" not in at.session_state
+
+
+def test_gorevli_bilinmeyen_ip_kilitlenmez():
+    # Kova aralığı 0 iken (fixture) çok sayıda hatalı denemeden sonra bile doğru şifre kabul edilir.
+    at = _calistir("sayfalar/gorevli.py")
+    for _ in range(8):
         at.text_input[0].set_value("yanlış")
         at.button[0].click().run()
-    assert any("Şifre hatalı" in e.value for e in at.error)
-    yeni = _calistir("sayfalar/gorevli.py")
-    yeni.text_input[0].set_value("test-sifresi")
-    yeni.button[0].click().run()
-    assert not yeni.exception
-    assert yeni.session_state.gorevli_girisi is True  # doğru şifre reddedilmedi
+    at.text_input[0].set_value("test-sifresi")
+    at.button[0].click().run()
+    assert at.session_state.gorevli_girisi is True
 
 
 def test_gorevli_basarili_giris_sayaci_sifirlar():

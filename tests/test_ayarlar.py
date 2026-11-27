@@ -110,33 +110,45 @@ def test_giris_koruyucu_basarili_giris_sayaci_sifirlar():
     assert k.karar("1.1.1.1", simdi=2).izin is True
 
 
-def test_giris_koruyucu_kuresel_sinir_reddetmez_yavaslatir():
+def test_giris_koruyucu_kuresel_esik_ortak_kovaya_duser():
     from yurtdesk.ayarlar import GirisKoruyucu
 
-    k = GirisKoruyucu(istemci_limiti=5, kuresel_limit=3, yavaslatma_sn=2)
+    k = GirisKoruyucu(istemci_limiti=5, kuresel_limit=3, kova_araligi_sn=2)
     for i in range(3):
-        assert k.karar(f"10.0.0.{i}", simdi=0).gecikme_sn == 0
-    karar = k.karar("10.0.0.99", simdi=1)
-    assert karar.izin is True and karar.gecikme_sn == 2  # doğru şifre reddedilmez, yalnızca gecikir
+        assert k.karar(f"10.0.0.{i}", simdi=0).izin
+    # Küresel eşik aşıldı: herkes ortak kovadan geçer, 2 sn'de en fazla 1 deneme.
+    assert k.karar("10.0.0.99", simdi=1).izin is True
+    red = k.karar("10.0.0.98", simdi=1.5)
+    assert red.izin is False and red.sebep == "yogun"
+    assert k.karar("10.0.0.98", simdi=3.1).izin is True
 
 
-def test_giris_koruyucu_bilinmeyen_anahtar_kilitlenmez():
+def test_giris_koruyucu_bilinmeyen_anahtar_paralelde_bile_sinirli():
     from yurtdesk.ayarlar import BILINMEYEN_ISTEMCI, GirisKoruyucu
 
-    k = GirisKoruyucu(istemci_limiti=2, kuresel_limit=100, yavaslatma_sn=2)
-    kararlar = [k.karar(BILINMEYEN_ISTEMCI, simdi=t) for t in range(10)]
-    assert all(x.izin for x in kararlar)  # paylaşılan anahtarda sert ret yok (herkesi kilitlerdi)
-    assert kararlar[0].gecikme_sn == 0 and kararlar[-1].gecikme_sn == 2  # eşikten sonra yavaşlar
+    k = GirisKoruyucu(istemci_limiti=5, kuresel_limit=1000, kova_araligi_sn=2)
+    # Aynı anda gelen 50 istek: uyutma yok, yalnızca biri geçer (paralel istekler kovayı aşamaz).
+    kararlar = [k.karar(BILINMEYEN_ISTEMCI, simdi=10.0) for _ in range(50)]
+    assert sum(x.izin for x in kararlar) == 1
+    assert all(x.sebep == "yogun" for x in kararlar if not x.izin)
+    assert k.karar(BILINMEYEN_ISTEMCI, simdi=12.0).izin is True  # süre dolunca yeni hak
 
 
-def test_giris_koruyucu_bellek_siniri_lru():
+def test_giris_koruyucu_bellek_siniri_aktif_kayit_atilmaz():
     from yurtdesk.ayarlar import GirisKoruyucu
 
-    k = GirisKoruyucu(istemci_limiti=1, kuresel_limit=10_000, maks_istemci=3)
-    for i in range(10):
-        k.karar(f"10.0.0.{i}", simdi=0)
-    assert len(k._istemciler) == 3  # kesin üst sınır
-    assert list(k._istemciler) == ["10.0.0.7", "10.0.0.8", "10.0.0.9"]  # en eski kayıtlar atıldı
+    k = GirisKoruyucu(istemci_limiti=1, kuresel_limit=10_000, maks_istemci=3, pencere_sn=300)
+    for i in range(3):
+        assert k.karar(f"10.0.0.{i}", simdi=0).izin
+    assert k.karar("10.0.0.0", simdi=1).izin is False  # sınırda
+    # Tablo aktif kayıtlarla dolu: yeni IP eskisini atıp onun sayacını sıfırlayamaz, ortak kovaya düşer.
+    for i in range(3, 50):
+        k.karar(f"10.0.0.{i}", simdi=2)
+    assert len(k._istemciler) == 3
+    assert k.karar("10.0.0.0", simdi=3).izin is False  # sayaç sıfırlanmadı
+    # Pencere dolunca eski kayıtlar atılabilir.
+    assert k.karar("10.0.0.200", simdi=400).izin is True
+    assert len(k._istemciler) == 3
 
 
 def test_istemci_anahtari_normalizasyonu():
@@ -144,7 +156,7 @@ def test_istemci_anahtari_normalizasyonu():
 
     n = GirisKoruyucu.anahtar_normalize
     assert n("203.0.113.5") == "203.0.113.5"
-    assert n("2001:db8:1:2:aaaa::1") == n("2001:db8:1:2:bbbb::9") == "2001:db8:1:2::/64"
+    assert n("2001:db8:1:2:aaaa::1") == n("2001:db8:1:2f:bbbb::9") == "2001:db8:1::/56"
     assert n(None) == n("") == n("çöp-değer") == "bilinmeyen"
 
 
