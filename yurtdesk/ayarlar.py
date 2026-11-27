@@ -199,8 +199,9 @@ class GirisKoruyucu:
         self._kuresel_limit = kuresel_limit
         self._kuresel = KayanPencere(maks=max(kuresel_limit * 2, 1), pencere_sn=pencere_sn)  # yalnızca sayaç
         # Ayrı kovalar: anonim (IP'si bilinmeyen) trafik, kimliği bilinen istemcilerin kovasını tüketemesin.
-        self._kova_anonim = TokenKovasi(kova_araligi_sn)
-        self._kova_kuresel = TokenKovasi(kova_araligi_sn)
+        # Her biri toplam hızın yarısını alır; ikisi birlikte yine `kova_araligi_sn` içinde en fazla 1 deneme.
+        self._kova_anonim = TokenKovasi(kova_araligi_sn * 2)
+        self._kova_kuresel = TokenKovasi(kova_araligi_sn * 2)
         self._kilit = threading.Lock()
 
     @staticmethod

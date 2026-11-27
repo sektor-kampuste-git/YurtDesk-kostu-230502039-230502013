@@ -120,7 +120,8 @@ def test_giris_koruyucu_kuresel_esik_ortak_kovaya_duser():
     assert k.karar("10.0.0.99", simdi=1).izin is True
     red = k.karar("10.0.0.98", simdi=1.5)
     assert red.izin is False and red.sebep == "yogun"
-    assert k.karar("10.0.0.98", simdi=3.1).izin is True
+    assert k.karar("10.0.0.98", simdi=3.1).izin is False  # her kova toplam hızın yarısı: 4 sn'de 1
+    assert k.karar("10.0.0.98", simdi=5.1).izin is True
 
 
 def test_giris_koruyucu_bilinmeyen_anahtar_paralelde_bile_sinirli():
@@ -131,7 +132,7 @@ def test_giris_koruyucu_bilinmeyen_anahtar_paralelde_bile_sinirli():
     kararlar = [k.karar(BILINMEYEN_ISTEMCI, simdi=10.0) for _ in range(50)]
     assert sum(x.izin for x in kararlar) == 1
     assert all(x.sebep == "yogun" for x in kararlar if not x.izin)
-    assert k.karar(BILINMEYEN_ISTEMCI, simdi=12.0).izin is True  # süre dolunca yeni hak
+    assert k.karar(BILINMEYEN_ISTEMCI, simdi=14.0).izin is True  # süre dolunca yeni hak
 
 
 def test_giris_koruyucu_bellek_siniri_aktif_kayit_atilmaz():
@@ -196,3 +197,16 @@ def test_anonim_trafik_bilinen_istemcinin_kovasini_tuketmez():
         k.karar(BILINMEYEN_ISTEMCI, simdi=10.0 + i * 0.001)
     # Bilinen görevli IP'si küresel eşik nedeniyle kovaya düşer ama anonim trafiğin kovası ayrıdır.
     assert k.karar("192.0.2.10", simdi=10.1).izin is True
+
+
+def test_kovalarin_toplam_hizi_tek_kova_kadar():
+    from yurtdesk.ayarlar import BILINMEYEN_ISTEMCI, GirisKoruyucu
+
+    k = GirisKoruyucu(istemci_limiti=10_000, kuresel_limit=0, kova_araligi_sn=2)
+    # Küresel eşik 0: bilinen istemciler küresel kovadan, anonimler anonim kovadan geçer.
+    gecen = 0
+    for adim in range(400):  # 40 sn boyunca her 0.1 sn'de iki türden de deneme
+        simdi = adim * 0.1
+        gecen += k.karar(BILINMEYEN_ISTEMCI, simdi=simdi).izin
+        gecen += k.karar("192.0.2.1", simdi=simdi).izin
+    assert gecen <= 40 / 2 + 2  # iki kova birlikte en fazla 2 sn'de 1 (kenar etkisi payı)

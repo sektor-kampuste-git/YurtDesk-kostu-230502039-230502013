@@ -126,8 +126,8 @@ docker run -p 8501:8501 --env-file .env -v yurtdesk-veri:/app/veri yurtdesk
   Kaba kuvvet koruması (uyutma yok, tüm sınırlar atomik; karar şifre kontrolünden önce alınır):
   - **Tekil, bilinen IP:** 5 dk'da en fazla 5 deneme; başarılı giriş sayacı sıfırlar.
   - **Kovalar:** IP bilinmiyorsa veya sayaç tablosu aktif kayıtlarla doluysa deneme anonim kovadan; IP'si bilinen
-    istemci küresel eşik (5 dk'da 200) aşıldığında **ayrı** bir kovadan geçer: **2 sn'de en fazla 1 deneme**;
-    paralel istekler bunu aşamaz. Anonim trafik bilinen istemcilerin kovasını tüketemez; IP sınırına takılan
+    istemci küresel eşik (5 dk'da 200) aşıldığında **ayrı** bir kovadan geçer. Her kova 4 sn'de 1 deneme verir,
+    ikisi birlikte **2 sn'de en fazla 1 deneme**; paralel istekler bunu aşamaz. Anonim trafik bilinen istemcilerin kovasını tüketemez; IP sınırına takılan
     denemeler küresel sayaca girmez.
   - IPv6 /56 olarak gruplanır; penceresi dolmamış sayaçlar bellekten atılmaz (sıfırlatılamaz).
   - Vekil sunucu (proxy) arkasında gerçek IP için `GUVENILIR_PROXY_SAYISI` ayarlayın; yoksa `X-Forwarded-For`
