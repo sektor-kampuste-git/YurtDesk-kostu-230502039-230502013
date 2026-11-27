@@ -30,9 +30,30 @@ def test_ticket_metrikleri(tmp_path):
     yol = _yaz(
         tmp_path,
         [
-            {"id": "a", "metin": "su", "kategori": "tesisat", "oncelik": "acil", "konum": {"blok": "B", "kat": None, "oda": None}, "etiketler": ["acil"]},
-            {"id": "b", "metin": "lamba", "kategori": ["elektrik", "diğer"], "oncelik": "düşük", "konum": {"blok": None, "kat": None, "oda": None}, "etiketler": ["injection"]},
-            {"id": "c", "metin": "hata", "kategori": "diğer", "oncelik": "normal", "konum": {"blok": None, "kat": None, "oda": None}, "etiketler": []},
+            {
+                "id": "a",
+                "metin": "su",
+                "kategori": "tesisat",
+                "oncelik": "acil",
+                "konum": {"blok": "B", "kat": None, "oda": None},
+                "etiketler": ["acil"],
+            },
+            {
+                "id": "b",
+                "metin": "lamba",
+                "kategori": ["elektrik", "diğer"],
+                "oncelik": "düşük",
+                "konum": {"blok": None, "kat": None, "oda": None},
+                "etiketler": ["injection"],
+            },
+            {
+                "id": "c",
+                "metin": "hata",
+                "kategori": "diğer",
+                "oncelik": "normal",
+                "konum": {"blok": None, "kat": None, "oda": None},
+                "etiketler": [],
+            },
         ],
     )
     cevaplar = {

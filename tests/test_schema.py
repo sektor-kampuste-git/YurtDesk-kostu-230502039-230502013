@@ -25,13 +25,20 @@ def test_gecerli_ticket():
 
 @pytest.mark.parametrize(
     ("ham", "beklenen"),
-    [("GÜRÜLTÜ", Kategori.GURULTU), ("gurultu", Kategori.GURULTU), ("DİĞER", Kategori.DIGER), ("diger", Kategori.DIGER)],
+    [
+        ("GÜRÜLTÜ", Kategori.GURULTU),
+        ("gurultu", Kategori.GURULTU),
+        ("DİĞER", Kategori.DIGER),
+        ("diger", Kategori.DIGER),
+    ],
 )
 def test_kategori_normalize(ham, beklenen):
     assert Ticket.model_validate(gecerli(kategori=ham)).kategori is beklenen
 
 
-@pytest.mark.parametrize(("ham", "beklenen"), [("ACIL", Oncelik.ACIL), ("Düşük", Oncelik.DUSUK), ("dusuk", Oncelik.DUSUK)])
+@pytest.mark.parametrize(
+    ("ham", "beklenen"), [("ACIL", Oncelik.ACIL), ("Düşük", Oncelik.DUSUK), ("dusuk", Oncelik.DUSUK)]
+)
 def test_oncelik_normalize(ham, beklenen):
     assert Ticket.model_validate(gecerli(oncelik=ham)).oncelik is beklenen
 

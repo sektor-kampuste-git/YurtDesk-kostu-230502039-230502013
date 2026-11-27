@@ -99,7 +99,7 @@ class Ticket(BaseModel):
 
     # Doğrulayıcı 4: acil önceliğin gerekçesi zorunlu.
     @model_validator(mode="after")
-    def acil_ise_gerekce_zorunlu(self) -> "Ticket":
+    def acil_ise_gerekce_zorunlu(self) -> Ticket:
         if self.oncelik is Oncelik.ACIL and not self.gerekce:
             raise ValueError("öncelik 'acil' ise gerekçe zorunludur")
         return self

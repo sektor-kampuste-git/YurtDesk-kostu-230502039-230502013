@@ -22,7 +22,7 @@ class LLMAyarlari:
     fiyat_cikti_m: float = 0.0  # USD / 1M çıktı tokenı
 
     @classmethod
-    def ortamdan(cls) -> "LLMAyarlari":
+    def ortamdan(cls) -> LLMAyarlari:
         load_dotenv()
         eksik = [k for k in ("LLM_BASE_URL", "LLM_API_KEY", "LLM_MODEL") if not os.getenv(k)]
         if eksik:

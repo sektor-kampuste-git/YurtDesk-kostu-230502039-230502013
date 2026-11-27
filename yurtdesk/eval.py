@@ -192,8 +192,7 @@ def ticket_raporu_metni(r: TicketRaporu) -> str:
         "",
         f"- **Acil duyarlılığı (recall): {r.acil_duyarlilik:.1%}** · kesinlik: {r.acil_kesinlik:.1%}",
         f"- Kaçırılan acil: {', '.join(r.kacirilan_acil) or '—'} · gereksiz acil: {', '.join(r.yanlis_acil) or '—'}",
-        "- Alt kümeler (kategori+öncelik doğru): "
-        + ", ".join(f"{e} {v:.0%}" for e, v in r.etiket_dogrulugu.items()),
+        "- Alt kümeler (kategori+öncelik doğru): " + ", ".join(f"{e} {v:.0%}" for e, v in r.etiket_dogrulugu.items()),
         f"- Maliyet: ${r.toplam_maliyet_usd:.5f} toplam · süre ort {r.ort_sure_sn:.2f} sn, p95 {r.p95_sure_sn:.2f} sn",
     ]
     return "\n".join(satirlar)

@@ -1,0 +1,86 @@
+"""Yönetmelik asistanı: madde numarasıyla kaynak gösteren soru-cevap."""
+
+from __future__ import annotations
+
+import streamlit as st
+
+from sayfalar.ortak import hiz_izni, llm, yonetmelik
+from yurtdesk.rag import RagCevap, cevapla
+
+ORNEK_SORULAR = [
+    "Ziyaretçiler saat kaça kadar kabul ediliyor?",
+    "Odamda kettle kullanabilir miyim?",
+    "Ayda kaç gece izin alabilirim?",
+]
+
+st.session_state.setdefault("rag_gecmisi", [])  # [(soru, RagCevap | str)]
+
+st.markdown("### Yönetmelik asistanı")
+st.caption(
+    "Cevaplar yalnızca yurt yönetmeliğindeki maddelere dayanır ve kaynak maddeyi gösterir. "
+    "Bağlayıcı karar için yurt müdürlüğüne danışın."
+)
+indeks = yonetmelik()
+kaynaklar = sorted({m.kaynak for m in indeks.maddeler})
+if any("ornek" in k for k in kaynaklar):
+    st.info("Şu an **örnek** yönetmelik yüklü (tanıtım amaçlı, resmi metin değildir).", icon="ℹ️")
+if llm() is None:
+    st.caption("⚙️ Model bağlı değil: cevap üretilmez, ilgili maddeler doğrudan gösterilir.")
+
+
+def _goster(c: RagCevap) -> None:
+    st.markdown(c.cevap)
+    if c.gecersiz_atiflar:
+        st.warning(
+            f"Cevap, getirilen maddeler arasında olmayan madde(ler)e atıf yapıyor: "
+            f"{', '.join('Madde ' + a for a in c.gecersiz_atiflar)}. Lütfen aşağıdaki kaynakları esas alın."
+        )
+    elif c.atifsiz:
+        st.warning("Cevap herhangi bir maddeye atıf yapmıyor; doğrulamak için aşağıdaki kaynaklara bakın.")
+    for sira, b in enumerate(c.kaynaklar):
+        acik = c.mod == "cikarimsal" and sira == 0
+        with st.expander(f"📄 {b.madde.etiket}  ·  benzerlik {b.skor:.1f}", expanded=acik):
+            if b.madde.bolum:
+                st.caption(b.madde.bolum)
+            st.write(b.madde.metin)
+    if c.model:
+        st.caption(
+            f"Model: {c.model} · {c.girdi_token}+{c.cikti_token} token · ${c.maliyet_usd:.6f} · {c.sure_sn:.1f} sn"
+        )
+
+
+ornek_kolonlari = st.columns(len(ORNEK_SORULAR))
+ornek_soru = None
+for kolon, ornek in zip(ornek_kolonlari, ORNEK_SORULAR, strict=True):
+    if kolon.button(ornek, width="stretch"):
+        ornek_soru = ornek
+
+for gecmis_soru, gecmis_cevap in st.session_state.rag_gecmisi:
+    with st.chat_message("user"):
+        st.write(gecmis_soru)
+    with st.chat_message("assistant"):
+        if isinstance(gecmis_cevap, RagCevap):
+            _goster(gecmis_cevap)
+        else:
+            st.error(gecmis_cevap)
+
+soru = st.chat_input("Yönetmelikle ilgili sorunuzu yazın") or ornek_soru
+if soru and hiz_izni("rag_zamanlari", maks=8):
+    with st.chat_message("user"):
+        st.write(soru)
+    with st.chat_message("assistant"):
+        baglanti = llm()
+        ayarlar, istemci = baglanti if baglanti else (None, None)
+        try:
+            with st.spinner("Yönetmelik taranıyor…"):
+                c = cevapla(soru, indeks, istemci, ayarlar)
+        except ValueError as e:
+            sonuc: RagCevap | str = str(e)
+            st.warning(sonuc)
+        except Exception as e:  # noqa: BLE001
+            sonuc = f"Model servisine ulaşılamadı ({type(e).__name__}). Lütfen biraz sonra tekrar deneyin."
+            st.error(sonuc)
+        else:
+            sonuc = c
+            _goster(c)
+    st.session_state.rag_gecmisi.append((soru, sonuc))

@@ -253,12 +253,10 @@ def cevapla(
         )
 
     madde_metni = "\n\n".join(f"[{b.madde.etiket}]\n{_guvenli(b.madde.metin)}" for b in bulgular)
+    kullanici = f"<maddeler>\n{madde_metni}\n</maddeler>\n\n<soru>\n{_guvenli(temiz)}\n</soru>"
     yanit = istemci.chat.completions.create(
         model=ayarlar.model,
-        messages=[
-            {"role": "system", "content": SISTEM_PROMPTU},
-            {"role": "user", "content": f"<maddeler>\n{madde_metni}\n</maddeler>\n\n<soru>\n{_guvenli(temiz)}\n</soru>"},
-        ],
+        messages=[{"role": "system", "content": SISTEM_PROMPTU}, {"role": "user", "content": kullanici}],
         temperature=0,
         max_tokens=350,
     )
