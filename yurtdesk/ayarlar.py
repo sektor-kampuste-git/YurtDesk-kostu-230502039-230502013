@@ -68,8 +68,21 @@ class KayanPencere:
     def __init__(self, maks: int, pencere_sn: float):
         self.maks = maks
         self.pencere_sn = pencere_sn
-        self._zamanlar: deque[float] = deque()
+        # maxlen: yalnızca sayaç olarak kullanılan (ekle) pencerelerde bellek sınırsız büyümesin.
+        self._zamanlar: deque[float] = deque(maxlen=max(maks, 1))
         self._kilit = threading.Lock()
+
+    def sayi(self, simdi: float | None = None) -> int:
+        simdi = time.time() if simdi is None else simdi
+        with self._kilit:
+            self._temizle(simdi)
+            return len(self._zamanlar)
+
+    def geri_al(self) -> None:
+        """Son ayrılan yeri iade eder (iki pencereli atomik ayırmada ikincisi başarısız olursa)."""
+        with self._kilit:
+            if self._zamanlar:
+                self._zamanlar.pop()
 
     def _temizle(self, simdi: float) -> None:
         while self._zamanlar and self._zamanlar[0] <= simdi - self.pencere_sn:
@@ -95,6 +108,69 @@ class KayanPencere:
                 return False
             self._zamanlar.append(simdi)
             return True
+
+
+MIN_SIFRE_UZUNLUGU = 12
+
+
+def sifre_yeterince_uzun(sifre: str) -> bool:
+    return len(sifre) >= MIN_SIFRE_UZUNLUGU
+
+
+class GirisKoruyucu:
+    """Kaba kuvvet denemelerini **kilitlemeden** yavaşlatır.
+
+    Sert küresel kilit, saldırganın birkaç yanlış denemeyle görevliyi dışarıda bırakmasına (DoS) yol açar.
+    Bunun yerine hatalı deneme sayısına göre istemci başına üstel gecikme uygulanır; toplam hata çok artarsa
+    herkese küçük bir ek gecikme eklenir. Doğru şifre hiçbir zaman reddedilmez, yalnızca geç cevaplanabilir.
+    Asıl savunma güçlü şifredir (en az MIN_SIFRE_UZUNLUGU karakter): saniyede birkaç deneme ile kırılamaz.
+    """
+
+    def __init__(
+        self,
+        istemci_esigi: int = 3,
+        pencere_sn: float = 300,
+        maks_gecikme_sn: float = 30,
+        kuresel_esik: int = 50,
+        kuresel_gecikme_sn: float = 3,
+        uyu=time.sleep,
+        maks_istemci: int = 10_000,
+    ):
+        self.istemci_esigi = istemci_esigi
+        self.pencere_sn = pencere_sn
+        self.maks_gecikme_sn = maks_gecikme_sn
+        self.kuresel_esik = kuresel_esik
+        self.kuresel_gecikme_sn = kuresel_gecikme_sn
+        self._uyu = uyu
+        self._maks_istemci = maks_istemci
+        self._istemciler: dict[str, KayanPencere] = {}
+        self._kuresel = KayanPencere(maks=10_000, pencere_sn=pencere_sn)
+        self._kilit = threading.Lock()
+
+    def gecikme(self, anahtar: str, simdi: float | None = None) -> float:
+        with self._kilit:
+            pencere = self._istemciler.get(anahtar)
+        n = pencere.sayi(simdi) if pencere else 0
+        g = 0.0 if n < self.istemci_esigi else min(2.0 ** (n - self.istemci_esigi), self.maks_gecikme_sn)
+        if self._kuresel.sayi(simdi) >= self.kuresel_esik:
+            g = max(g, self.kuresel_gecikme_sn)
+        return g
+
+    def hata(self, anahtar: str, simdi: float | None = None) -> None:
+        with self._kilit:
+            if anahtar not in self._istemciler and len(self._istemciler) >= self._maks_istemci:
+                # Bellek sınırı: penceresi boşalmış istemcileri at.
+                for k in [k for k, p in self._istemciler.items() if p.sayi(simdi) == 0]:
+                    del self._istemciler[k]
+            pencere = self._istemciler.setdefault(anahtar, KayanPencere(maks=1_000, pencere_sn=self.pencere_sn))
+        pencere.ekle(simdi)
+        self._kuresel.ekle(simdi)
+
+    def bekle(self, anahtar: str, simdi: float | None = None) -> float:
+        g = self.gecikme(anahtar, simdi)
+        if g:
+            self._uyu(g)
+        return g
 
 
 def csv_guvenli(deger: object) -> object:

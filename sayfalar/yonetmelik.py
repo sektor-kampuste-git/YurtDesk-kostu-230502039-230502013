@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import streamlit as st
 
-from sayfalar.ortak import hiz_izni, llm, llm_baglantisi, yonetmelik
+from sayfalar.ortak import hiz_izni, llm, llm_butcesi_al, yonetmelik
 from yurtdesk.rag import RagCevap, cevapla
 
 ORNEK_SORULAR = [
@@ -69,12 +69,12 @@ if soru and hiz_izni("rag_zamanlari", maks=8):
     with st.chat_message("user"):
         st.write(soru)
     with st.chat_message("assistant"):
-        # Bütçe dolduysa None döner: cevap üretilmez, ilgili maddeler gösterilir.
-        baglanti = llm_baglantisi()
+        baglanti = llm()
         ayarlar, istemci = baglanti if baglanti else (None, None)
         try:
             with st.spinner("Yönetmelik taranıyor…"):
-                c = cevapla(soru, indeks, istemci, ayarlar)
+                # Bütçe dolduysa cevap üretilmez, ilgili maddeler gösterilir.
+                c = cevapla(soru, indeks, istemci, ayarlar, butce=llm_butcesi_al)
         except ValueError as e:
             sonuc: RagCevap | str = str(e)
             st.warning(sonuc)

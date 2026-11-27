@@ -119,17 +119,29 @@ def test_veritabani_baglanamazsa_anlasilir_hata(monkeypatch):
     assert any("Veritabanına bağlanılamadı" in e.value for e in at.error)
 
 
-def test_gorevli_kaba_kuvvet_kilidi():
+def test_gorevli_kaba_kuvvet_yavaslatilir_ama_kilitlenmez(monkeypatch):
+    from yurtdesk.ayarlar import GirisKoruyucu
+
+    uykular: list[float] = []
+    monkeypatch.setattr("sayfalar.ortak.GirisKoruyucu", lambda: GirisKoruyucu(uyu=uykular.append))
     at = _calistir("sayfalar/gorevli.py")
     for _ in range(5):
         at.text_input[0].set_value("yanlış")
         at.button[0].click().run()
-    # Yeni oturum (yeni AppTest) da aynı süreç genelindeki kilide takılır; doğru şifre bile reddedilir.
+    assert uykular, "eşikten sonra hatalı denemeler geciktirilmeli"
+    # Yeni oturum aynı istemciden geliyor: gecikme sürer ama doğru şifre REDDEDİLMEZ (DoS yok).
     yeni = _calistir("sayfalar/gorevli.py")
     yeni.text_input[0].set_value("test-sifresi")
     yeni.button[0].click().run()
-    assert any("Çok fazla hatalı deneme" in e.value for e in yeni.error)
-    assert "gorevli_girisi" not in yeni.session_state
+    assert not yeni.exception
+    assert yeni.session_state.gorevli_girisi is True
+    assert max(uykular) <= 30
+
+
+def test_gorevli_kisa_sifreyle_panel_acilmaz(monkeypatch):
+    monkeypatch.setenv("GOREVLI_SIFRESI", "kisa")
+    at = _calistir("sayfalar/gorevli.py")
+    assert any("en az 12 karakter" in e.value for e in at.error)
 
 
 def test_llm_butcesi_dolunca_kural_moduna_duser(monkeypatch, ortam):

@@ -8,6 +8,7 @@ from __future__ import annotations
 import json
 import re
 import time
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -55,6 +56,10 @@ class CikarimHatasi(RuntimeError):
     """Model geçerli bir ticket üretemedi."""
 
 
+class ButceHatasi(RuntimeError):
+    """LLM çağrı bütçesi doldu; çağıran kural tabanlı moda düşmelidir."""
+
+
 @dataclass
 class CikarimSonucu:
     ticket: Ticket
@@ -89,10 +94,13 @@ def girdiyi_dogrula(metin: str) -> str:
     return temiz
 
 
-def ticket_cikar(metin: str, istemci: Any, ayarlar: LLMAyarlari) -> CikarimSonucu:
+def ticket_cikar(
+    metin: str, istemci: Any, ayarlar: LLMAyarlari, butce: Callable[[], bool] | None = None
+) -> CikarimSonucu:
     """Öğrenci mesajını doğrulanmış bir Ticket'a çevirir.
 
     `istemci` OpenAI SDK istemcisidir (testlerde sahte bir nesne verilir).
+    `butce` verilirse **her** API çağrısından (yeniden denemeler dahil) önce sorulur; False dönerse ButceHatasi.
     """
     temiz = girdiyi_dogrula(metin)
     # Etiket kaçışını engelle: kullanıcı kendi </talep> etiketini yazarak veriden çıkamasın.
@@ -109,6 +117,8 @@ def ticket_cikar(metin: str, istemci: Any, ayarlar: LLMAyarlari) -> CikarimSonuc
     baslangic = time.perf_counter()
 
     for deneme in range(1, MAKS_DENEME + 1):
+        if butce is not None and not butce():
+            raise ButceHatasi("LLM çağrı bütçesi doldu")
         yanit = istemci.chat.completions.create(
             model=ayarlar.model,
             messages=mesajlar,

@@ -79,3 +79,45 @@ def test_csv_hucre_temizleme():
         assert csv_guvenli(tehlikeli).startswith("'")
     assert csv_guvenli("musluk akıyor") == "musluk akıyor"
     assert csv_guvenli(None) == "" and csv_guvenli(3) == 3
+
+
+def test_kayan_pencere_geri_al():
+    from yurtdesk.ayarlar import KayanPencere
+
+    p = KayanPencere(maks=1, pencere_sn=60)
+    assert p.dene(simdi=0) is True
+    p.geri_al()
+    assert p.dene(simdi=1) is True
+
+
+def test_giris_koruyucu_kilitlemez_yavaslatir():
+    from yurtdesk.ayarlar import GirisKoruyucu
+
+    uykular: list[float] = []
+    k = GirisKoruyucu(istemci_esigi=3, maks_gecikme_sn=30, kuresel_esik=50, uyu=uykular.append)
+    assert k.gecikme("ip-a", simdi=0) == 0
+    for t in range(3):
+        k.hata("ip-a", simdi=t)
+    assert k.gecikme("ip-a", simdi=3) == 1  # 3. hatadan sonra 1 sn
+    for t in range(3, 10):
+        k.hata("ip-a", simdi=t)
+    assert k.gecikme("ip-a", simdi=10) == 30  # üstel artış, tavan 30 sn
+    assert k.gecikme("ip-b", simdi=10) == 0  # başka istemci etkilenmez (küresel eşik aşılmadı)
+    assert k.bekle("ip-a", simdi=10) == 30 and uykular == [30]
+    assert k.gecikme("ip-a", simdi=400) == 0  # pencere dolunca sıfırlanır
+
+
+def test_giris_koruyucu_kuresel_yavaslatma():
+    from yurtdesk.ayarlar import GirisKoruyucu
+
+    k = GirisKoruyucu(istemci_esigi=3, kuresel_esik=5, kuresel_gecikme_sn=3, uyu=lambda s: None)
+    for i in range(5):
+        k.hata(f"ip-{i}", simdi=0)  # her istemci eşiğin altında, toplam küresel eşikte
+    assert k.gecikme("yeni-ip", simdi=1) == 3
+
+
+def test_sifre_guclu_mu():
+    from yurtdesk.ayarlar import MIN_SIFRE_UZUNLUGU, sifre_yeterince_uzun
+
+    assert MIN_SIFRE_UZUNLUGU == 12
+    assert sifre_yeterince_uzun("x" * 12) and not sifre_yeterince_uzun("kisa")

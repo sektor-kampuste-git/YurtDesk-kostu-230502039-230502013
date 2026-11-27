@@ -122,9 +122,12 @@ docker run -p 8501:8501 --env-file .env -v yurtdesk-veri:/app/veri yurtdesk
 - Model çıktısı şemadan geçmeden kaydedilmez; girdi en fazla 1000 (ticket) / 500 (soru) karakter.
 - RAG: eşiğin altındaki sorular modele gitmez; cevaptaki `[Madde N]` atıfları getirilen maddelerle karşılaştırılır,
   uydurma veya atıfsız cevapta kullanıcı uyarılır.
-- Görevli şifresi sabit zamanlı karşılaştırılır; **tüm oturumlarda ortak** kilit (5 dk'da 5 hatalı deneme → 5 dk).
+- Görevli şifresi sabit zamanlı karşılaştırılır ve **en az 12 karakter** olmalıdır (değilse panel açılmaz).
+  Hatalı denemeler **kilitlenmez, yavaşlatılır**: IP başına 3 hatadan sonra üstel gecikme (en fazla 30 sn),
+  toplam hata çok artarsa herkese 3 sn. Sert bir kilit, saldırganın görevliyi dışarıda bırakmasına izin verirdi.
 - Maliyet: oturum başı hız sınırı + **süreç genelinde dakikalık/günlük LLM bütçesi** (`LLM_DAKIKA_LIMIT`,
-  `LLM_GUNLUK_LIMIT`). Bütçe dolunca öğrenci reddedilmez, kural tabanlı moda düşülür.
+  `LLM_GUNLUK_LIMIT`). Bütçe her **gerçek API çağrısı** için (yeniden denemeler dahil) atomik olarak düşülür.
+  Bütçe dolunca öğrenci reddedilmez, kural tabanlı moda düşülür.
 - CSV dışa aktarımında formül enjeksiyonu (`=`, `+`, `-`, `@` ile başlayan hücreler) etkisizleştirilir.
 - Anahtarlar yalnızca `.env` / Streamlit secrets'ta; ikisi de `.gitignore`'da.
 

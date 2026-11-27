@@ -16,6 +16,7 @@ import math
 import re
 import time
 from collections import Counter
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
@@ -234,8 +235,10 @@ def cevapla(
     ayarlar: LLMAyarlari | None = None,
     k: int = 3,
     esik: float = VARSAYILAN_ESIK,
+    butce: Callable[[], bool] | None = None,
 ) -> RagCevap:
-    """Soruyu yönetmeliğe göre cevaplar. `istemci` yoksa yalnızca ilgili maddeleri döndürür."""
+    """Soruyu yönetmeliğe göre cevaplar. `istemci` yoksa veya `butce()` False dönerse yalnızca ilgili maddeleri
+    döndürür. `butce` yalnızca gerçekten bir API çağrısı yapılacaksa (eşik geçildiyse) sorulur."""
     baslangic = time.perf_counter()
     temiz = soruyu_dogrula(soru)
     bulgular = [b for b in indeks.ara(temiz, k=k) if b.skor >= esik]
@@ -243,7 +246,7 @@ def cevapla(
     if not bulgular:
         return RagCevap(BULUNAMADI_CUMLESI, [], bulundu=False, mod="yok", sure_sn=time.perf_counter() - baslangic)
 
-    if istemci is None or ayarlar is None:
+    if istemci is None or ayarlar is None or (butce is not None and not butce()):
         return RagCevap(
             "Model bağlı olmadığı için yönetmelikteki en ilgili maddeler doğrudan gösteriliyor.",
             bulgular,

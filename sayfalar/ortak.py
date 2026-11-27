@@ -8,9 +8,9 @@ from pathlib import Path
 
 import streamlit as st
 
-from yurtdesk.ayarlar import KayanPencere, hiz_siniri, llm_ayarli
+from yurtdesk.ayarlar import GirisKoruyucu, KayanPencere, hiz_siniri, llm_ayarli
 from yurtdesk.depo import Durum, TalepDeposu, depo_olustur
-from yurtdesk.extract import CikarimSonucu, girdiyi_dogrula, ticket_cikar
+from yurtdesk.extract import ButceHatasi, CikarimSonucu, girdiyi_dogrula, ticket_cikar
 from yurtdesk.kural import kural_ile_cikar
 from yurtdesk.llm import LLMAyarlari, istemci_olustur
 from yurtdesk.rag import BM25Indeks, belgeleri_yukle
@@ -64,9 +64,15 @@ def yonetmelik() -> BM25Indeks:
 
 
 @st.cache_resource(show_spinner=False)
-def giris_hatalari() -> KayanPencere:
-    """Tüm oturumlarda paylaşılan hatalı giriş sayacı: 5 dakikada 5 hata -> kilit."""
-    return KayanPencere(maks=5, pencere_sn=300)
+def giris_koruyucu() -> GirisKoruyucu:
+    """Tüm oturumlarda paylaşılır; istemci (IP) başına hatalı denemeleri yavaşlatır, kimseyi kilitlemez."""
+    return GirisKoruyucu()
+
+
+def istemci_anahtari() -> str:
+    """Giriş korumasının anahtarı: istemci IP'si (bilinmiyorsa ortak bir anahtar; o zaman da yalnızca gecikir)."""
+    ip = getattr(st.context, "ip_address", None)
+    return ip if isinstance(ip, str) and ip else "bilinmeyen"
 
 
 @st.cache_resource(show_spinner=False)
@@ -77,31 +83,30 @@ def _llm_butceleri() -> tuple[KayanPencere, KayanPencere]:
 
 
 def llm_butcesi_al() -> bool:
-    """Süreç genelindeki LLM bütçesinden bir çağrı ayırır; dolduysa False (çağıran kural moduna düşer)."""
+    """Süreç genelindeki bütçeden **tek bir API çağrısı** için yer ayırır (her iki pencerede atomik).
+
+    `ticket_cikar` ve `cevapla` bunu her gerçek çağrıdan önce (yeniden denemeler dahil) çağırır.
+    """
     dakika, gun = _llm_butceleri()
-    if gun.dolu() or not dakika.dene():
+    if not gun.dene():
         return False
-    gun.ekle()
+    if not dakika.dene():
+        gun.geri_al()
+        return False
     return True
 
 
-def llm_baglantisi() -> tuple[LLMAyarlari, object] | None:
-    """Bu çağrı için kullanılabilir LLM bağlantısı: ayar yoksa veya bütçe dolduysa None."""
-    baglanti = llm()
-    if baglanti is None or not llm_butcesi_al():
-        return None
-    return baglanti
-
-
 def cikar(metin: str) -> CikarimSonucu:
-    girdiyi_dogrula(metin)  # geçersiz girdi bütçe harcamasın
-    baglanti = llm_baglantisi()
+    girdiyi_dogrula(metin)  # geçersiz girdi model çağrısına ulaşmasın
+    baglanti = llm()
     if baglanti is None:
-        if llm() is not None:
-            st.info("Sistem şu an yoğun; talebiniz geçici olarak kural tabanlı sınıflandırıldı.")
         return kural_ile_cikar(metin)
     ayarlar, istemci = baglanti
-    return ticket_cikar(metin, istemci, ayarlar)
+    try:
+        return ticket_cikar(metin, istemci, ayarlar, butce=llm_butcesi_al)
+    except ButceHatasi:
+        st.info("Sistem şu an yoğun; talebiniz geçici olarak kural tabanlı sınıflandırıldı.")
+        return kural_ile_cikar(metin)
 
 
 def mod_bilgisi() -> None:

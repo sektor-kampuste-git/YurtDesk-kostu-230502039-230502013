@@ -9,8 +9,8 @@ import os
 import streamlit as st
 from pydantic import ValidationError
 
-from sayfalar.ortak import DURUM_ROZET, ONCELIK_ROZET, depo, giris_hatalari, konum_metni
-from yurtdesk.ayarlar import csv_guvenli, sifre_dogru
+from sayfalar.ortak import DURUM_ROZET, ONCELIK_ROZET, depo, giris_koruyucu, istemci_anahtari, konum_metni
+from yurtdesk.ayarlar import MIN_SIFRE_UZUNLUGU, csv_guvenli, sifre_dogru, sifre_yeterince_uzun
 from yurtdesk.depo import Durum, TalepKaydi
 from yurtdesk.schema import Kategori, Oncelik, Ticket
 
@@ -18,20 +18,26 @@ st.markdown("### Görevli paneli")
 
 # ---------------------------------------------------------------- giriş
 if not st.session_state.get("gorevli_girisi"):
-    if not os.getenv("GOREVLI_SIFRESI"):
+    tanimli = os.getenv("GOREVLI_SIFRESI", "")
+    if not tanimli:
         st.error("Panel kapalı: `GOREVLI_SIFRESI` tanımlanmamış (.env veya Streamlit secrets).")
         st.stop()
-    hatalar = giris_hatalari()  # tüm oturumlarda ortak: yeni sekme açarak deneme sınırı aşılamaz
+    if not sifre_yeterince_uzun(tanimli):
+        # Kaba kuvvete karşı asıl savunma şifre gücü; kısa şifreyle paneli açmayız.
+        st.error(f"Panel kapalı: `GOREVLI_SIFRESI` en az {MIN_SIFRE_UZUNLUGU} karakter olmalı.")
+        st.stop()
+    koruyucu = giris_koruyucu()  # tüm oturumlarda ortak; kilitlemez, hatalı denemeleri yavaşlatır
     with st.form("giris"):
         sifre = st.text_input("Görevli şifresi", type="password")
         if st.form_submit_button("Giriş", type="primary"):
-            if hatalar.dolu():
-                st.error("Çok fazla hatalı deneme yapıldı. Lütfen 5 dakika sonra tekrar deneyin.")
-            elif sifre_dogru(sifre):
+            istemci = istemci_anahtari()
+            if koruyucu.bekle(istemci):  # yeni oturum açmak gecikmeyi sıfırlamaz (IP bazlı)
+                st.caption("Güvenlik nedeniyle yanıt geciktirildi.")
+            if sifre_dogru(sifre):
                 st.session_state.gorevli_girisi = True
                 st.rerun()
             else:
-                hatalar.ekle()
+                koruyucu.hata(istemci)
                 st.error("Şifre hatalı.")
     st.stop()
 

@@ -85,3 +85,27 @@ def test_acil_ticket_gerekce_ile_kabul():
     veri = json.loads(GECERLI_JSON) | {"oncelik": "acil", "gerekce": "Prizden kıvılcım çıkıyor."}
     s = ticket_cikar("prizden kıvılcım çıkıyor", SahteIstemci(json.dumps(veri)), AYARLAR)
     assert s.ticket.oncelik is Oncelik.ACIL
+
+
+def test_butce_her_api_cagrisi_icin_sorulur():
+    from yurtdesk.extract import ButceHatasi
+
+    sorgular: list[int] = []
+
+    def butce():
+        sorgular.append(1)
+        return len(sorgular) < 2  # ilk çağrıya izin, yeniden denemeye izin yok
+
+    istemci = SahteIstemci("json değil", GECERLI_JSON)
+    with pytest.raises(ButceHatasi):
+        ticket_cikar("musluk akıyor", istemci, AYARLAR, butce=butce)
+    assert len(istemci.istekler) == 1 and len(sorgular) == 2
+
+
+def test_butce_yoksa_hic_cagri_yapilmaz():
+    from yurtdesk.extract import ButceHatasi
+
+    istemci = SahteIstemci(GECERLI_JSON)
+    with pytest.raises(ButceHatasi):
+        ticket_cikar("musluk akıyor", istemci, AYARLAR, butce=lambda: False)
+    assert istemci.istekler == []

@@ -128,3 +128,9 @@ def test_llm_yoksa_cikarimsal_mod(indeks):
 def test_gecersiz_soru(indeks, soru):
     with pytest.raises(ValueError):
         cevapla(soru, indeks)
+
+
+def test_butce_doluysa_cikarimsal_moda_duser(indeks):
+    istemci = SahteIstemci("x [Madde 11]")
+    c = cevapla("Ziyaretçi saatleri nedir?", indeks, istemci, AYARLAR, butce=lambda: False)
+    assert c.mod == "cikarimsal" and istemci.istekler == []
