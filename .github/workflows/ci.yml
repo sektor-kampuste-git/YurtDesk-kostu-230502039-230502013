@@ -1,0 +1,31 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: ci-yalnizca-test
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: uv sync --frozen
+      - name: Lint
+        run: uv run ruff check . && uv run ruff format --check .
+      - name: Testler (SQLite + Postgres)
+        run: uv run pytest -q
+        env:
+          TEST_DATABASE_URL: postgresql://postgres:ci-yalnizca-test@localhost:5432/postgres
+      - name: Ağsız eval
+        run: |
+          uv run python -m yurtdesk.eval ticket --yontem kural
+          uv run python -m yurtdesk.eval rag

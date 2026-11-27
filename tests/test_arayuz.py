@@ -108,3 +108,38 @@ def test_gorevli_sifre_tanimsizsa_kapali(monkeypatch):
     monkeypatch.delenv("GOREVLI_SIFRESI")
     at = _calistir("sayfalar/gorevli.py")
     assert any("Panel kapalı" in e.value for e in at.error)
+
+
+def test_veritabani_baglanamazsa_anlasilir_hata(monkeypatch):
+    monkeypatch.setenv("DATABASE_URL", "postgresql://kimse@127.0.0.1:1/yok")
+    at = AppTest.from_file(str(KOK / "sayfalar/gorevli.py"), default_timeout=30)
+    at.session_state.gorevli_girisi = True
+    at.run()
+    assert not at.exception
+    assert any("Veritabanına bağlanılamadı" in e.value for e in at.error)
+
+
+def test_gorevli_kaba_kuvvet_kilidi():
+    at = _calistir("sayfalar/gorevli.py")
+    for _ in range(5):
+        at.text_input[0].set_value("yanlış")
+        at.button[0].click().run()
+    # Yeni oturum (yeni AppTest) da aynı süreç genelindeki kilide takılır; doğru şifre bile reddedilir.
+    yeni = _calistir("sayfalar/gorevli.py")
+    yeni.text_input[0].set_value("test-sifresi")
+    yeni.button[0].click().run()
+    assert any("Çok fazla hatalı deneme" in e.value for e in yeni.error)
+    assert "gorevli_girisi" not in yeni.session_state
+
+
+def test_llm_butcesi_dolunca_kural_moduna_duser(monkeypatch, ortam):
+    # LLM "ayarlı" ama bütçe 0: ağ çağrısı yapılmadan kural tabanlı sınıflandırmaya düşülmeli.
+    for k, v in {"LLM_BASE_URL": "http://127.0.0.1:1", "LLM_API_KEY": "x", "LLM_MODEL": "m"}.items():
+        monkeypatch.setenv(k, v)
+    monkeypatch.setenv("LLM_DAKIKA_LIMIT", "0")
+    at = _calistir("sayfalar/ogrenci.py")
+    at.text_area[0].set_value("312 numaralı odada prizden kıvılcım çıktı").run()
+    _buton(at, "Analiz et").click().run()
+    assert not at.exception
+    assert any("yoğun" in i.value for i in at.info)
+    assert at.session_state.onizleme[1].model == "kural-tabanlı"

@@ -49,3 +49,33 @@ def test_hiz_siniri():
     assert not izin and len(zamanlar) == 5
     izin, zamanlar = hiz_siniri(zamanlar, simdi=161.0, pencere_sn=60, maks=5)  # ilk istek pencereden çıktı
     assert izin
+
+
+def test_kayan_pencere_surec_geneli():
+    from yurtdesk.ayarlar import KayanPencere
+
+    p = KayanPencere(maks=3, pencere_sn=10)
+    assert [p.dene(simdi=t) for t in (0, 1, 2, 3)] == [True, True, True, False]
+    assert p.dolu(simdi=5) is True
+    assert p.dene(simdi=10.5) is True  # 0 anındaki kayıt pencereden çıktı
+
+
+def test_kayan_pencere_kilitlenme_sayaci():
+    from yurtdesk.ayarlar import KayanPencere
+
+    hatalar = KayanPencere(maks=2, pencere_sn=300)
+    hatalar.ekle(simdi=0)
+    assert hatalar.dolu(simdi=1) is False
+    hatalar.ekle(simdi=2)
+    assert hatalar.dolu(simdi=3) is True
+    assert hatalar.dolu(simdi=301) is False
+
+
+def test_csv_hucre_temizleme():
+    from yurtdesk.ayarlar import csv_guvenli
+
+    assert csv_guvenli('=HYPERLINK("http://x")') == '\'=HYPERLINK("http://x")'
+    for tehlikeli in ("+1", "-2+3", "@SUM(A1)", "\tx", "\rx"):
+        assert csv_guvenli(tehlikeli).startswith("'")
+    assert csv_guvenli("musluk akıyor") == "musluk akıyor"
+    assert csv_guvenli(None) == "" and csv_guvenli(3) == 3

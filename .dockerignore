@@ -1,0 +1,9 @@
+.venv/
+.git/
+.env
+.streamlit/secrets.toml
+veri/
+evals/sonuclar/
+__pycache__/
+.pytest_cache/
+.ruff_cache/

@@ -8,6 +8,9 @@ from __future__ import annotations
 
 import hmac
 import os
+import threading
+import time
+from collections import deque
 from collections.abc import Mapping
 
 from dotenv import load_dotenv
@@ -21,6 +24,8 @@ AKTARILAN_ANAHTARLAR = (
     "DATABASE_URL",
     "GOREVLI_SIFRESI",
     "YURTDESK_SQLITE_YOLU",
+    "LLM_DAKIKA_LIMIT",
+    "LLM_GUNLUK_LIMIT",
 )
 
 
@@ -51,6 +56,54 @@ def sifre_dogru(girilen: str) -> bool:
     if not beklenen or not girilen:
         return False
     return hmac.compare_digest(girilen.encode("utf-8"), beklenen.encode("utf-8"))
+
+
+class KayanPencere:
+    """Süreç genelinde, iş parçacığı güvenli kayan pencere sayacı.
+
+    Oturum başı sınır yeni bir tarayıcı oturumuyla atlatılabilir; bu sayaç tüm oturumlar arasında paylaşılır
+    (Streamlit'te `st.cache_resource` ile tek örnek tutulur). Giriş denemesi kilidi ve LLM bütçesi için kullanılır.
+    """
+
+    def __init__(self, maks: int, pencere_sn: float):
+        self.maks = maks
+        self.pencere_sn = pencere_sn
+        self._zamanlar: deque[float] = deque()
+        self._kilit = threading.Lock()
+
+    def _temizle(self, simdi: float) -> None:
+        while self._zamanlar and self._zamanlar[0] <= simdi - self.pencere_sn:
+            self._zamanlar.popleft()
+
+    def dolu(self, simdi: float | None = None) -> bool:
+        simdi = time.time() if simdi is None else simdi
+        with self._kilit:
+            self._temizle(simdi)
+            return len(self._zamanlar) >= self.maks
+
+    def ekle(self, simdi: float | None = None) -> None:
+        simdi = time.time() if simdi is None else simdi
+        with self._kilit:
+            self._zamanlar.append(simdi)
+
+    def dene(self, simdi: float | None = None) -> bool:
+        """Yer varsa kaydı ekleyip True döndürür (kontrol + ekleme atomik)."""
+        simdi = time.time() if simdi is None else simdi
+        with self._kilit:
+            self._temizle(simdi)
+            if len(self._zamanlar) >= self.maks:
+                return False
+            self._zamanlar.append(simdi)
+            return True
+
+
+def csv_guvenli(deger: object) -> object:
+    """CSV/formül enjeksiyonunu önler: tablo programının formül sanacağı metinlerin başına ' ekler."""
+    if deger is None:
+        return ""
+    if isinstance(deger, str) and deger.startswith(("=", "+", "-", "@", "\t", "\r")):
+        return "'" + deger
+    return deger
 
 
 def hiz_siniri(zamanlar: list[float], simdi: float, pencere_sn: float = 60, maks: int = 5) -> tuple[bool, list[float]]:

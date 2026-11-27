@@ -9,8 +9,8 @@ import os
 import streamlit as st
 from pydantic import ValidationError
 
-from sayfalar.ortak import DURUM_ROZET, ONCELIK_ROZET, depo, konum_metni
-from yurtdesk.ayarlar import sifre_dogru
+from sayfalar.ortak import DURUM_ROZET, ONCELIK_ROZET, depo, giris_hatalari, konum_metni
+from yurtdesk.ayarlar import csv_guvenli, sifre_dogru
 from yurtdesk.depo import Durum, TalepKaydi
 from yurtdesk.schema import Kategori, Oncelik, Ticket
 
@@ -21,13 +21,18 @@ if not st.session_state.get("gorevli_girisi"):
     if not os.getenv("GOREVLI_SIFRESI"):
         st.error("Panel kapalı: `GOREVLI_SIFRESI` tanımlanmamış (.env veya Streamlit secrets).")
         st.stop()
+    hatalar = giris_hatalari()  # tüm oturumlarda ortak: yeni sekme açarak deneme sınırı aşılamaz
     with st.form("giris"):
         sifre = st.text_input("Görevli şifresi", type="password")
         if st.form_submit_button("Giriş", type="primary"):
-            if sifre_dogru(sifre):
+            if hatalar.dolu():
+                st.error("Çok fazla hatalı deneme yapıldı. Lütfen 5 dakika sonra tekrar deneyin.")
+            elif sifre_dogru(sifre):
                 st.session_state.gorevli_girisi = True
                 st.rerun()
-            st.error("Şifre hatalı.")
+            else:
+                hatalar.ekle()
+                st.error("Şifre hatalı.")
     st.stop()
 
 if st.sidebar.button("Çıkış yap"):
@@ -93,13 +98,15 @@ secili_satir = olay.selection.rows[0] if olay.selection.rows else None
 def _csv(kayitlar: list[TalepKaydi]) -> bytes:
     tampon = io.StringIO()
     yazici = csv.writer(tampon)
-    yazici.writerow(["id", "olusturma", "durum", "kategori", "oncelik", "blok", "kat", "oda", "ozet", "gerekce",
-                     "duzeltildi", "gorevli_notu", "model", "maliyet_usd"])  # fmt: skip
+    yazici.writerow(["id", "olusturma", "durum", "kategori", "oncelik", "blok", "kat", "oda", "metin", "ozet",
+                     "gerekce", "duzeltildi", "gorevli_notu", "model", "maliyet_usd"])  # fmt: skip
     for k in kayitlar:
         t = k.ticket
-        yazici.writerow([k.id, k.olusturma.isoformat(), k.durum.value, t.kategori.value, t.oncelik.value,
-                         t.konum.blok, t.konum.kat, t.konum.oda, t.ozet, t.gerekce, k.duzeltildi,
-                         k.gorevli_notu, k.model, f"{k.maliyet_usd:.6f}"])  # fmt: skip
+        hucreler = [k.id, k.olusturma.isoformat(), k.durum.value, t.kategori.value, t.oncelik.value,
+                    t.konum.blok, t.konum.kat, t.konum.oda, k.metin, t.ozet, t.gerekce, k.duzeltildi,
+                    k.gorevli_notu, k.model, f"{k.maliyet_usd:.6f}"]  # fmt: skip
+        # Öğrenci metni "=HYPERLINK(...)" gibi bir formülle başlayabilir: Excel'de çalışmasın.
+        yazici.writerow([csv_guvenli(h) for h in hucreler])
     return tampon.getvalue().encode("utf-8-sig")  # Excel Türkçe karakterleri doğru açsın
 
 
