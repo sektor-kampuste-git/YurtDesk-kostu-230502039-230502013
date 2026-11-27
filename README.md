@@ -125,8 +125,10 @@ docker run -p 8501:8501 --env-file .env -v yurtdesk-veri:/app/veri yurtdesk
 - Görevli şifresi sabit zamanlı karşılaştırılır ve **en az 12 karakter** olmalıdır (değilse panel açılmaz).
   Kaba kuvvet koruması (uyutma yok, tüm sınırlar atomik; karar şifre kontrolünden önce alınır):
   - **Tekil, bilinen IP:** 5 dk'da en fazla 5 deneme; başarılı giriş sayacı sıfırlar.
-  - **Ortak kova:** IP bilinmiyorsa, sayaç tablosu aktif kayıtlarla doluysa veya küresel eşik (5 dk'da 200) aşıldıysa
-    deneme ortak bir kovadan geçer: **2 sn'de en fazla 1 deneme**; paralel istekler bunu aşamaz.
+  - **Kovalar:** IP bilinmiyorsa veya sayaç tablosu aktif kayıtlarla doluysa deneme anonim kovadan; IP'si bilinen
+    istemci küresel eşik (5 dk'da 200) aşıldığında **ayrı** bir kovadan geçer: **2 sn'de en fazla 1 deneme**;
+    paralel istekler bunu aşamaz. Anonim trafik bilinen istemcilerin kovasını tüketemez; IP sınırına takılan
+    denemeler küresel sayaca girmez.
   - IPv6 /56 olarak gruplanır; penceresi dolmamış sayaçlar bellekten atılmaz (sıfırlatılamaz).
   - Vekil sunucu (proxy) arkasında gerçek IP için `GUVENILIR_PROXY_SAYISI` ayarlayın; yoksa `X-Forwarded-For`
     sahtelenebileceği için yok sayılır ve herkes ortak kovaya düşer.

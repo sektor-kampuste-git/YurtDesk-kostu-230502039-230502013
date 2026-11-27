@@ -173,8 +173,9 @@ class GirisKoruyucu:
 
     - **Tekil, bilinen IP:** pencere içinde en fazla `istemci_limiti` deneme; karar şifre kontrolünden ÖNCE alınır
       (paralel istekler de sayılır). Başarılı giriş o IP'nin sayacını sıfırlar.
-    - **Ortak kova:** IP bilinmiyorsa, istemci tablosu aktif kayıtlarla doluysa veya küresel eşik aşıldıysa deneme
-      tek bir ortak kovadan geçer: `kova_araligi_sn` içinde en fazla 1 deneme (paralel istekler aşamaz).
+    - **Kovalar:** IP bilinmiyorsa veya istemci tablosu aktif kayıtlarla doluysa deneme anonim kovadan; IP'si bilinen
+      istemci küresel eşik aşıldığında ayrı bir kovadan geçer: `kova_araligi_sn` içinde en fazla 1 deneme
+      (paralel istekler aşamaz). IP sınırına takılan denemeler küresel sayaca girmez.
     - IPv6 /56 olarak gruplanır (tek kullanıcıya verilen blok çok sayıda /64 içerir).
     - Bellek kesin sınırlı; penceresi dolmamış (aktif) kayıt asla atılmaz, böylece sayaç sıfırlatılamaz.
 
@@ -197,7 +198,9 @@ class GirisKoruyucu:
         self._istemciler: OrderedDict[str, KayanPencere] = OrderedDict()
         self._kuresel_limit = kuresel_limit
         self._kuresel = KayanPencere(maks=max(kuresel_limit * 2, 1), pencere_sn=pencere_sn)  # yalnızca sayaç
-        self._kova = TokenKovasi(kova_araligi_sn)
+        # Ayrı kovalar: anonim (IP'si bilinmeyen) trafik, kimliği bilinen istemcilerin kovasını tüketemesin.
+        self._kova_anonim = TokenKovasi(kova_araligi_sn)
+        self._kova_kuresel = TokenKovasi(kova_araligi_sn)
         self._kilit = threading.Lock()
 
     @staticmethod
@@ -229,17 +232,24 @@ class GirisKoruyucu:
 
     def karar(self, anahtar: str, simdi: float | None = None) -> GirisKarari:
         """Şifre kontrolünden önce çağrılır; izin yoksa deneme reddedilmelidir."""
+        pencere = None if anahtar == BILINMEYEN_ISTEMCI else self._pencere(anahtar, simdi)
+        if pencere is not None and not pencere.dene(simdi):
+            # IP sınırına takılan deneme küresel sayaca girmez: kilitli bir IP herkesi kovaya itemesin.
+            return GirisKarari(izin=False, sebep="istemci")
+
         kuresel_asildi = self._kuresel.sayi(simdi) >= self._kuresel_limit
         self._kuresel.ekle(simdi)
 
-        pencere = None if anahtar == BILINMEYEN_ISTEMCI else self._pencere(anahtar, simdi)
-        if pencere is not None and not pencere.dene(simdi):
-            return GirisKarari(izin=False, sebep="istemci")
-        if pencere is None or kuresel_asildi:
-            if not self._kova.al(simdi):
-                if pencere is not None:
-                    pencere.geri_al()  # kovaya takılan deneme istemcinin hakkını yemesin
-                return GirisKarari(izin=False, sebep="yogun")
+        if pencere is None:
+            kova = self._kova_anonim  # IP bilinmiyor veya sayaç tablosu aktif kayıtlarla dolu
+        elif kuresel_asildi:
+            kova = self._kova_kuresel
+        else:
+            return GirisKarari(izin=True)
+        if not kova.al(simdi):
+            if pencere is not None:
+                pencere.geri_al()  # kovaya takılan deneme istemcinin hakkını yemesin
+            return GirisKarari(izin=False, sebep="yogun")
         return GirisKarari(izin=True)
 
     def basarili(self, anahtar: str) -> None:

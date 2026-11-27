@@ -176,3 +176,23 @@ def test_istemci_ip_guvenilir_proxy():
     assert istemci_ip("10.9.9.9", xff, guvenilir_proxy=2) == "203.0.113.7"
     assert istemci_ip("10.9.9.9", "1.1.1.1", guvenilir_proxy=3) is None  # zincir beklenenden kısa: güvenme
     assert istemci_ip(None, None, guvenilir_proxy=1) is None
+
+
+def test_ip_sinirina_takilan_deneme_kuresel_sayaci_sisirmez():
+    from yurtdesk.ayarlar import GirisKoruyucu
+
+    k = GirisKoruyucu(istemci_limiti=2, kuresel_limit=5, kova_araligi_sn=2)
+    for t in range(100):  # tek IP sınıra takıldıktan sonra da denemeye devam ediyor
+        k.karar("6.6.6.6", simdi=t * 0.01)
+    # Yalnızca kabul edilen 2 deneme küresel sayaca girdi: başka bir IP ortak kovaya itilmez.
+    assert all(k.karar("10.0.0.1", simdi=1.0 + i * 0.01).izin for i in range(2))
+
+
+def test_anonim_trafik_bilinen_istemcinin_kovasini_tuketmez():
+    from yurtdesk.ayarlar import BILINMEYEN_ISTEMCI, GirisKoruyucu
+
+    k = GirisKoruyucu(istemci_limiti=5, kuresel_limit=3, kova_araligi_sn=2)
+    for i in range(50):  # anonim sel: küresel eşiği aşar ve anonim kovayı tüketir
+        k.karar(BILINMEYEN_ISTEMCI, simdi=10.0 + i * 0.001)
+    # Bilinen görevli IP'si küresel eşik nedeniyle kovaya düşer ama anonim trafiğin kovası ayrıdır.
+    assert k.karar("192.0.2.10", simdi=10.1).izin is True
