@@ -26,18 +26,20 @@ if not st.session_state.get("gorevli_girisi"):
         # Kaba kuvvete karşı asıl savunma şifre gücü; kısa şifreyle paneli açmayız.
         st.error(f"Panel kapalı: `GOREVLI_SIFRESI` en az {MIN_SIFRE_UZUNLUGU} karakter olmalı.")
         st.stop()
-    koruyucu = giris_koruyucu()  # tüm oturumlarda ortak; kilitlemez, hatalı denemeleri yavaşlatır
+    koruyucu = giris_koruyucu()  # tüm oturumlarda ortak: yeni sekme açmak sınırı sıfırlamaz
     with st.form("giris"):
         sifre = st.text_input("Görevli şifresi", type="password")
         if st.form_submit_button("Giriş", type="primary"):
             istemci = istemci_anahtari()
-            if koruyucu.bekle(istemci):  # yeni oturum açmak gecikmeyi sıfırlamaz (IP bazlı)
-                st.caption("Güvenlik nedeniyle yanıt geciktirildi.")
-            if sifre_dogru(sifre):
+            # Hak şifre kontrolünden ÖNCE alınır; böylece paralel istekler de sınıra sayılır.
+            if not koruyucu.deneme_hakki_al(istemci):
+                dakika = max(1, round(koruyucu.kalan_sure(istemci) / 60))
+                st.error(f"Çok fazla giriş denemesi yapıldı. Lütfen yaklaşık {dakika} dakika sonra tekrar deneyin.")
+            elif sifre_dogru(sifre):
+                koruyucu.basarili(istemci)
                 st.session_state.gorevli_girisi = True
                 st.rerun()
             else:
-                koruyucu.hata(istemci)
                 st.error("Şifre hatalı.")
     st.stop()
 

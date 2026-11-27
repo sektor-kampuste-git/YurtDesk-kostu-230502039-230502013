@@ -7,10 +7,11 @@ Bu modül ikisini birleştirir, böylece `yurtdesk` paketi Streamlit'e bağıml�
 from __future__ import annotations
 
 import hmac
+import ipaddress
 import os
 import threading
 import time
-from collections import deque
+from collections import OrderedDict, deque
 from collections.abc import Mapping
 
 from dotenv import load_dotenv
@@ -78,6 +79,15 @@ class KayanPencere:
             self._temizle(simdi)
             return len(self._zamanlar)
 
+    def kalan_sure(self, simdi: float | None = None) -> float:
+        """Pencere doluysa yeni bir yer açılmasına kalan saniye; değilse 0."""
+        simdi = time.time() if simdi is None else simdi
+        with self._kilit:
+            self._temizle(simdi)
+            if len(self._zamanlar) < self.maks:
+                return 0.0
+            return self._zamanlar[0] + self.pencere_sn - simdi
+
     def geri_al(self) -> None:
         """Son ayrılan yeri iade eder (iki pencereli atomik ayırmada ikincisi başarısız olursa)."""
         with self._kilit:
@@ -118,59 +128,75 @@ def sifre_yeterince_uzun(sifre: str) -> bool:
 
 
 class GirisKoruyucu:
-    """Kaba kuvvet denemelerini **kilitlemeden** yavaşlatır.
+    """Görevli girişi için kaba kuvvet koruması.
 
-    Sert küresel kilit, saldırganın birkaç yanlış denemeyle görevliyi dışarıda bırakmasına (DoS) yol açar.
-    Bunun yerine hatalı deneme sayısına göre istemci başına üstel gecikme uygulanır; toplam hata çok artarsa
-    herkese küçük bir ek gecikme eklenir. Doğru şifre hiçbir zaman reddedilmez, yalnızca geç cevaplanabilir.
-    Asıl savunma güçlü şifredir (en az MIN_SIFRE_UZUNLUGU karakter): saniyede birkaç deneme ile kırılamaz.
+    - **IP başına sert sınır:** pencere içinde `istemci_limiti` denemeden sonra o IP reddedilir (uyutma yok;
+      sunucu iş parçacığı meşgul edilmez). Hak şifre kontrolünden ÖNCE alınır: paralel istekler de sayılır.
+    - **Küresel sınır:** çok sayıda IP'den dağıtık denemeye karşı. Yüksek tutulur; aşılırsa herkes geçici olarak
+      reddedilir (bilinen ödünleşim: saldırganın görevliyi dışarıda bırakması için ~limit/istemci_limiti farklı IP
+      gerekir; uygulamayı yeniden başlatmak sayaçları sıfırlar).
+    - Başarılı giriş o IP'nin sayacını sıfırlar. IPv6 adresleri /64 bloğu olarak gruplanır.
+    - Bellek: en fazla `maks_istemci` kayıt; dolunca en eski kullanılan (LRU) atılır.
+    Asıl savunma güçlü şifredir (en az MIN_SIFRE_UZUNLUGU karakter).
     """
 
     def __init__(
         self,
-        istemci_esigi: int = 3,
+        istemci_limiti: int = 5,
+        kuresel_limit: int = 200,
         pencere_sn: float = 300,
-        maks_gecikme_sn: float = 30,
-        kuresel_esik: int = 50,
-        kuresel_gecikme_sn: float = 3,
-        uyu=time.sleep,
         maks_istemci: int = 10_000,
     ):
-        self.istemci_esigi = istemci_esigi
+        self.istemci_limiti = istemci_limiti
         self.pencere_sn = pencere_sn
-        self.maks_gecikme_sn = maks_gecikme_sn
-        self.kuresel_esik = kuresel_esik
-        self.kuresel_gecikme_sn = kuresel_gecikme_sn
-        self._uyu = uyu
         self._maks_istemci = maks_istemci
-        self._istemciler: dict[str, KayanPencere] = {}
-        self._kuresel = KayanPencere(maks=10_000, pencere_sn=pencere_sn)
+        self._istemciler: OrderedDict[str, KayanPencere] = OrderedDict()
+        self._kuresel = KayanPencere(maks=kuresel_limit, pencere_sn=pencere_sn)
         self._kilit = threading.Lock()
 
-    def gecikme(self, anahtar: str, simdi: float | None = None) -> float:
+    @staticmethod
+    def anahtar_normalize(ip: str | None) -> str:
+        try:
+            adres = ipaddress.ip_address((ip or "").strip())
+        except ValueError:
+            return "bilinmeyen"
+        if adres.version == 6:
+            return str(ipaddress.ip_network(f"{adres}/64", strict=False))
+        return str(adres)
+
+    def _pencere(self, anahtar: str) -> KayanPencere:
         with self._kilit:
             pencere = self._istemciler.get(anahtar)
-        n = pencere.sayi(simdi) if pencere else 0
-        g = 0.0 if n < self.istemci_esigi else min(2.0 ** (n - self.istemci_esigi), self.maks_gecikme_sn)
-        if self._kuresel.sayi(simdi) >= self.kuresel_esik:
-            g = max(g, self.kuresel_gecikme_sn)
-        return g
+            if pencere is not None:
+                self._istemciler.move_to_end(anahtar)
+                return pencere
+            while len(self._istemciler) >= self._maks_istemci:
+                self._istemciler.popitem(last=False)
+            pencere = KayanPencere(maks=self.istemci_limiti, pencere_sn=self.pencere_sn)
+            self._istemciler[anahtar] = pencere
+            return pencere
 
-    def hata(self, anahtar: str, simdi: float | None = None) -> None:
+    def deneme_hakki_al(self, anahtar: str, simdi: float | None = None) -> bool:
+        """Şifre kontrolünden önce çağrılır. False ise deneme reddedilmelidir."""
+        pencere = self._pencere(anahtar)
+        if not pencere.dene(simdi):
+            return False
+        if not self._kuresel.dene(simdi):
+            pencere.geri_al()
+            return False
+        return True
+
+    def basarili(self, anahtar: str) -> None:
         with self._kilit:
-            if anahtar not in self._istemciler and len(self._istemciler) >= self._maks_istemci:
-                # Bellek sınırı: penceresi boşalmış istemcileri at.
-                for k in [k for k, p in self._istemciler.items() if p.sayi(simdi) == 0]:
-                    del self._istemciler[k]
-            pencere = self._istemciler.setdefault(anahtar, KayanPencere(maks=1_000, pencere_sn=self.pencere_sn))
-        pencere.ekle(simdi)
-        self._kuresel.ekle(simdi)
+            self._istemciler.pop(anahtar, None)
 
-    def bekle(self, anahtar: str, simdi: float | None = None) -> float:
-        g = self.gecikme(anahtar, simdi)
-        if g:
-            self._uyu(g)
-        return g
+    def kalan_sure(self, anahtar: str, simdi: float | None = None) -> float:
+        """Bu IP'nin yeniden deneyebilmesine kalan saniye (sınırda değilse 0)."""
+        with self._kilit:
+            pencere = self._istemciler.get(anahtar)
+        if pencere is None:
+            return 0.0
+        return pencere.kalan_sure(simdi)
 
 
 def csv_guvenli(deger: object) -> object:

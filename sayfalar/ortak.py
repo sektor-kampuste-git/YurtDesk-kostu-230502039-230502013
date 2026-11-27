@@ -65,14 +65,14 @@ def yonetmelik() -> BM25Indeks:
 
 @st.cache_resource(show_spinner=False)
 def giris_koruyucu() -> GirisKoruyucu:
-    """Tüm oturumlarda paylaşılır; istemci (IP) başına hatalı denemeleri yavaşlatır, kimseyi kilitlemez."""
+    """Tüm oturumlarda paylaşılır: IP başına ve küresel deneme sınırı (yeni sekme açmak sınırı sıfırlamaz)."""
     return GirisKoruyucu()
 
 
 def istemci_anahtari() -> str:
     """Giriş korumasının anahtarı: istemci IP'si (bilinmiyorsa ortak bir anahtar; o zaman da yalnızca gecikir)."""
     ip = getattr(st.context, "ip_address", None)
-    return ip if isinstance(ip, str) and ip else "bilinmeyen"
+    return GirisKoruyucu.anahtar_normalize(ip if isinstance(ip, str) else None)
 
 
 @st.cache_resource(show_spinner=False)

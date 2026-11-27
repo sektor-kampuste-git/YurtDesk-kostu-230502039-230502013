@@ -123,8 +123,10 @@ docker run -p 8501:8501 --env-file .env -v yurtdesk-veri:/app/veri yurtdesk
 - RAG: eşiğin altındaki sorular modele gitmez; cevaptaki `[Madde N]` atıfları getirilen maddelerle karşılaştırılır,
   uydurma veya atıfsız cevapta kullanıcı uyarılır.
 - Görevli şifresi sabit zamanlı karşılaştırılır ve **en az 12 karakter** olmalıdır (değilse panel açılmaz).
-  Hatalı denemeler **kilitlenmez, yavaşlatılır**: IP başına 3 hatadan sonra üstel gecikme (en fazla 30 sn),
-  toplam hata çok artarsa herkese 3 sn. Sert bir kilit, saldırganın görevliyi dışarıda bırakmasına izin verirdi.
+  Kaba kuvvete karşı **IP başına sert sınır** (5 dk'da 5 deneme; hak şifre kontrolünden önce alınır, paralel
+  istekler de sayılır) ve **küresel sınır** (5 dk'da 200 deneme). Başarılı giriş o IP'nin sayacını sıfırlar; IPv6
+  /64 bloğu olarak gruplanır; sayaç belleği LRU ile sınırlıdır. Ödünleşim: aynı NAT arkasındaki bir saldırgan o IP'yi,
+  40+ farklı IP'den saldıran biri herkesi 5 dakikalığına engelleyebilir; uygulamayı yeniden başlatmak sayaçları sıfırlar.
 - Maliyet: oturum başı hız sınırı + **süreç genelinde dakikalık/günlük LLM bütçesi** (`LLM_DAKIKA_LIMIT`,
   `LLM_GUNLUK_LIMIT`). Bütçe her **gerçek API çağrısı** için (yeniden denemeler dahil) atomik olarak düşülür.
   Bütçe dolunca öğrenci reddedilmez, kural tabanlı moda düşülür.
