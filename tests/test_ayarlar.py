@@ -210,3 +210,20 @@ def test_kovalarin_toplam_hizi_tek_kova_kadar():
         gecen += k.karar(BILINMEYEN_ISTEMCI, simdi=simdi).izin
         gecen += k.karar("192.0.2.1", simdi=simdi).izin
     assert gecen <= 40 / 2 + 2  # iki kova birlikte en fazla 2 sn'de 1 (kenar etkisi payı)
+
+
+def test_env_ornegi_kopyalaninca_cevrimdisi_mod(monkeypatch):
+    # README: "cp .env.example .env" sonrası anahtar girilmeden uygulama çevrimdışı modda açılmalı.
+    from pathlib import Path
+
+    from dotenv import dotenv_values
+
+    from yurtdesk.ayarlar import llm_ayarli
+
+    degerler = dotenv_values(Path(__file__).parent.parent / ".env.example")
+    for k in ("LLM_BASE_URL", "LLM_API_KEY", "LLM_MODEL"):
+        monkeypatch.delenv(k, raising=False)
+        if degerler.get(k):
+            monkeypatch.setenv(k, degerler[k])
+    monkeypatch.setattr("yurtdesk.ayarlar.load_dotenv", lambda: None)
+    assert llm_ayarli() is False, ".env.example içinde dolu (sahte) bir LLM anahtarı var"

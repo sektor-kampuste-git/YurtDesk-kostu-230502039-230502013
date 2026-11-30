@@ -11,7 +11,7 @@ madde numarasıyla kaynak gösteren soru-cevap (RAG).
 
 ```bash
 uv sync
-cp .env.example .env        # LLM_* ve GOREVLI_SIFRESI doldurun (LLM boşsa çevrimdışı modda çalışır)
+cp .env.example .env        # LLM_API_KEY ve GOREVLI_SIFRESI doldurun (anahtar boşsa çevrimdışı modda çalışır)
 uv run pytest -q            # ağsız testler (Postgres testleri TEST_DATABASE_URL verilirse çalışır)
 uv run streamlit run app.py
 ```
