@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import streamlit as st
 
-from sayfalar.ortak import DURUM_ROZET, ONCELIK_ROZET, cikar, depo, hiz_izni, konum_metni, mod_bilgisi
+from sayfalar.ortak import DURUM_ROZET, ONCELIK_ROZET, cikar, depo, hiz_izni, konum_metni, llm, mod_bilgisi
 from yurtdesk.extract import CikarimHatasi, GirdiHatasi
 
 ORNEKLER = [
@@ -17,10 +17,10 @@ st.session_state.setdefault("onizleme", None)  # (metin, CikarimSonucu)
 st.session_state.setdefault("gonderilen_idler", [])
 
 st.markdown("### YurtDesk · Arıza ve talep bildirimi")
+siniflandiran = "bir yapay zeka modeli tarafından" if llm() is not None else "anahtar kelime kurallarıyla otomatik"
 st.caption(
-    "Yazdığınız mesaj bir yapay zeka modeli tarafından sınıflandırılır; kayıt yurt görevlisi onayından sonra "
-    "işleme alınır. Can güvenliğini tehdit eden durumlarda (yangın, gaz kokusu, su baskını) ayrıca nöbetçi "
-    "görevliyi hemen arayın."
+    f"Yazdığınız mesaj {siniflandiran} sınıflandırılır; kayıt yurt görevlisi onayından sonra işleme alınır. "
+    "Can güvenliğini tehdit eden durumlarda (yangın, gaz kokusu, su baskını) ayrıca nöbetçi görevliyi hemen arayın."
 )
 mod_bilgisi()
 

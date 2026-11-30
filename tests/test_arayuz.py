@@ -186,3 +186,16 @@ def test_llm_butcesi_dolunca_kural_moduna_duser(monkeypatch, ortam):
     assert not at.exception
     assert any("yoğun" in i.value for i in at.info)
     assert at.session_state.onizleme[1].model == "kural-tabanlı"
+
+
+def test_ogrenci_aciklamasi_moda_uygun(monkeypatch):
+    at = _calistir("sayfalar/ogrenci.py")
+    metin = " ".join(c.value for c in at.caption)
+    assert "anahtar kelime kurallarıyla" in metin and "yapay zeka modeli" not in metin
+    for k, v in {"LLM_BASE_URL": "http://127.0.0.1:1", "LLM_API_KEY": "x", "LLM_MODEL": "m"}.items():
+        monkeypatch.setenv(k, v)
+    import streamlit as st
+
+    st.cache_resource.clear()
+    at2 = _calistir("sayfalar/ogrenci.py")
+    assert "yapay zeka modeli" in " ".join(c.value for c in at2.caption)
