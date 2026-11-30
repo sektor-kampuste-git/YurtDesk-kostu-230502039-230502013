@@ -129,7 +129,8 @@ docker run -p 8501:8501 --env-file .env -v yurtdesk-veri:/app/veri yurtdesk
     istemci küresel eşik (5 dk'da 200) aşıldığında **ayrı** bir kovadan geçer. Her kova 4 sn'de 1 deneme verir,
     ikisi birlikte **2 sn'de en fazla 1 deneme**; paralel istekler bunu aşamaz. Anonim trafik bilinen istemcilerin kovasını tüketemez; IP sınırına takılan
     denemeler küresel sayaca girmez.
-  - IPv6 /56 olarak gruplanır; penceresi dolmamış sayaçlar bellekten atılmaz (sıfırlatılamaz).
+  - IPv6 /56 olarak gruplanır (bilinçli karar: adres değiştirerek sayaç sıfırlamayı engeller; bedeli, aynı /56'yı
+    paylaşan birinin o bloktaki görevliyi 5 dk engelleyebilmesi). Penceresi dolmamış sayaçlar bellekten atılmaz.
   - Vekil sunucu (proxy) arkasında gerçek IP için `GUVENILIR_PROXY_SAYISI` ayarlayın; yoksa `X-Forwarded-For`
     sahtelenebileceği için yok sayılır ve herkes ortak kovaya düşer.
 
