@@ -5,7 +5,7 @@
 Yurt öğrencilerinin serbest metinle yazdığı arızaları tipli kayda çeviren ve yurt kurallarını madde göstererek açıklayan,
 son kararı görevliye bırakan yurt asistanı.
 
-**Canlı demo:** _yayın adımı sürüyor_ · **Video:** _eklenecek_ · **Durum:** çalışan prototip, örnek yönetmelikle
+**Canlı demo:** <https://yurtdesk-kostu.streamlit.app> · **Video:** _eklenecek_ · **Durum:** çalışan prototip, örnek yönetmelikle
 
 ![Arıza bildirme ekranı: serbest metin solda, çıkarılan acil elektrik talebi sağda](docs/ekran.jpg)
 

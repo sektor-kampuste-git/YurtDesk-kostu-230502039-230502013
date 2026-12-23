@@ -33,3 +33,4 @@ ignore = ["UP042"]
 
 [tool.ruff.lint.per-file-ignores]
 "tests/*" = ["E501"]
+"araclar/teslim_pdf.py" = ["E501"] # satır içi CSS

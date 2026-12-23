@@ -96,4 +96,4 @@ Bu bölüm hukuki görüş değildir.
 
 ## 9. Prototip
 
-Çalışan uygulama bu depodadır; kurulum README'de.
+Çalışan uygulama: <https://yurtdesk-kostu.streamlit.app>. Yerel kurulum README'de.
