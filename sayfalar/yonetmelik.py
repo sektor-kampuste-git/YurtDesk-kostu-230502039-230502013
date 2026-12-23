@@ -5,6 +5,7 @@ from __future__ import annotations
 import streamlit as st
 
 from sayfalar.ortak import hiz_izni, llm, llm_butcesi_al, yonetmelik
+from yurtdesk.iz import rag_izi
 from yurtdesk.rag import RagCevap, cevapla
 
 ORNEK_SORULAR = [
@@ -25,6 +26,8 @@ if any("ornek" in k for k in kaynaklar):
     st.info("Şu an **örnek** yönetmelik yüklü (tanıtım amaçlı, resmi metin değildir).", icon=":material/info:")
 if llm() is None:
     st.caption("Çevrimdışı mod: cevap üretilmez, ilgili maddeler doğrudan gösterilir.")
+else:
+    st.caption("Cevapları bir yapay zeka modeli yazar ve hata yapabilir. Sorunuza kişisel bilgi yazmayın.")
 
 
 def _goster(c: RagCevap) -> None:
@@ -80,9 +83,11 @@ if soru and hiz_izni("rag_zamanlari", maks=8):
             sonuc: RagCevap | str = str(e)
             st.warning(sonuc)
         except Exception as e:  # noqa: BLE001
+            rag_izi(soru, hata=e)
             sonuc = f"Model servisine ulaşılamadı ({type(e).__name__}). Lütfen biraz sonra tekrar deneyin."
             st.error(sonuc)
         else:
             sonuc = c
+            rag_izi(soru, c)
             _goster(c)
     st.session_state.rag_gecmisi.append((soru, sonuc))

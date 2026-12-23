@@ -14,6 +14,7 @@ from typing import Any
 
 from pydantic import ValidationError
 
+from .gizlilik import maskele
 from .llm import LLMAyarlari
 from .schema import Ticket
 
@@ -72,7 +73,7 @@ class CikarimSonucu:
     ham_ciktilar: list[str] = field(default_factory=list)
 
 
-def _json_ayikla(metin: str) -> Any:
+def json_ayikla(metin: str) -> Any:
     """Model çıktısından JSON'u ayıklar; ```json ... ``` bloklarını da kabul eder."""
     metin = metin.strip()
     blok = re.search(r"```(?:json)?\s*(\{.*\})\s*```", metin, re.DOTALL)
@@ -104,7 +105,8 @@ def ticket_cikar(
     """
     temiz = girdiyi_dogrula(metin)
     # Etiket kaçışını engelle: kullanıcı kendi </talep> etiketini yazarak veriden çıkamasın.
-    guvenli = temiz.replace("<", "‹").replace(">", "›")
+    # Telefon, TCKN gibi bilgiler sağlayıcıya gitmez; sınıflandırma için gerekli değildir.
+    guvenli = maskele(temiz).replace("<", "‹").replace(">", "›")
 
     mesajlar: list[dict[str, str]] = [
         {"role": "system", "content": SISTEM_PROMPTU},
@@ -133,7 +135,7 @@ def ticket_cikar(
             cikti_tok += yanit.usage.completion_tokens or 0
 
         try:
-            ticket = Ticket.model_validate(_json_ayikla(icerik))
+            ticket = Ticket.model_validate(json_ayikla(icerik))
         except (json.JSONDecodeError, ValidationError) as e:
             son_hata = str(e)
             mesajlar += [

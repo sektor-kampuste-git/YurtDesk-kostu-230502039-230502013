@@ -15,6 +15,10 @@ ORNEKLER = {
     "Kıvılcım çıkan priz": "312 numaralı odada prizden kıvılcım çıktı, yanık kokusu var!!",
     "Çalışmayan wifi": "wifi yine yok ya, A blokta kimse bağlanamıyor",
 }
+GIZLILIK_NOTU = (
+    "Mesajınızı yurt görevlisi görür. İsim yazmayın; telefon, TC kimlik no, e-posta ve IBAN "
+    "yapay zeka hizmetine gönderilmeden önce gizlenir."
+)
 
 
 def _ornegi_yaz() -> None:
@@ -57,6 +61,7 @@ with sol:
             st.error(f"Model servisine ulaşılamadı ({type(e).__name__}). Lütfen biraz sonra tekrar deneyin.")
     siniflandiran = "bir yapay zeka modeli" if llm() is not None else "anahtar kelime kurallarıyla sistem"
     st.caption(f"Kategori, öncelik ve konumu {siniflandiran} çıkarır; görevli gerekirse düzeltir.")
+    st.caption(GIZLILIK_NOTU)
     mod_bilgisi()
 
 with sag:

@@ -14,9 +14,11 @@ from sayfalar.ortak import depo, giris_koruyucu, istemci_anahtari, konum_metni
 from sayfalar.tema import bas_harf, gecen_sure, gecikti_mi, mesaj_html, talep_html
 from yurtdesk.ayarlar import MIN_SIFRE_UZUNLUGU, csv_guvenli, sifre_dogru, sifre_yeterince_uzun
 from yurtdesk.depo import CakismaHatasi, Durum, TalepKaydi
+from yurtdesk.iz import oku as izleri_oku
 from yurtdesk.schema import Kategori, Oncelik, Ticket
 
 SAYFA_BOYU = 20
+IZ_ALANLARI = ("zaman", "olay", "girdi", "cikti", "model", "prompt_surumu", "maliyet_usd", "sure_sn", "hata")
 TUMU = "tümü"
 DURUM_ADI = {
     Durum.BEKLEMEDE.value: "Bekleyen",
@@ -187,6 +189,13 @@ with st.container(horizontal=True, gap="medium", vertical_alignment="center"):
     with st.popover("Model başarımı", icon=":material/insights:"):
         st.metric("Düzeltilen öneri", f"{ist.duzeltilen}/{ist.toplam}")
         st.metric("Toplam maliyet", f"${ist.toplam_maliyet_usd:.3f}")
+    with st.popover("Model izleri", icon=":material/receipt_long:"):
+        izler = izleri_oku(20)
+        st.caption("Son 20 model çağrısı. Kişisel veriler gizlenir, kayıtlar 30 gün sonra silinir.")
+        if izler:
+            st.dataframe([{a: str(i.get(a)) for a in IZ_ALANLARI} for i in izler], hide_index=True)
+        else:
+            st.markdown("Henüz kayıt yok. Bir talep önizlenince burada görünür.")
 if ist.acik_acil:
     st.error(
         f"{ist.acik_acil} açık acil talep var. Acil arızalara en geç 1 saat içinde müdahale edilmelidir.",

@@ -19,6 +19,7 @@ def ortam(tmp_path, monkeypatch):
         monkeypatch.delenv(k, raising=False)
     monkeypatch.setattr("yurtdesk.ayarlar.load_dotenv", lambda: None)
     monkeypatch.setenv("YURTDESK_SQLITE_YOLU", str(tmp_path / "ui.db"))
+    monkeypatch.setenv("IZ_YOLU", str(tmp_path / "izler.jsonl"))
     monkeypatch.setenv("GOREVLI_SIFRESI", "test-sifresi")
     # Önbellekli kaynaklar testler arasında taşınmasın.
     import streamlit as st
@@ -289,3 +290,24 @@ def test_ogrenci_aciklamasi_moda_uygun(monkeypatch):
     st.cache_resource.clear()
     at2 = _calistir("sayfalar/ogrenci.py")
     assert "yapay zeka modeli" in " ".join(c.value for c in at2.caption)
+
+
+def test_iz_kaydi_yazilir_ve_panelde_gorunur(tmp_path):
+    from yurtdesk import iz
+
+    at = _calistir("sayfalar/ogrenci.py")
+    at.text_area[0].set_value("Oda 312 musluk akıyor, 0532 123 45 67").run()
+    _buton(at, "Önizle").click().run()
+    assert not at.exception
+    assert [k["olay"] for k in iz.oku()] == ["ticket"]
+
+    at = _calistir("sayfalar/gorevli.py")
+    at.text_input[0].set_value("test-sifresi")
+    _buton(at, "Giriş yap").click().run()
+    assert not at.exception
+    assert "[TELEFON]" in at.dataframe[0].value["girdi"][0]
+
+
+def test_ogrenciye_gizlilik_bilgisi_gosterilir():
+    at = _calistir("sayfalar/ogrenci.py")
+    assert any("İsim yazmayın" in c.value for c in at.caption)

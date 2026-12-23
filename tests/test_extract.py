@@ -3,7 +3,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from yurtdesk.extract import CikarimHatasi, GirdiHatasi, _json_ayikla, ticket_cikar
+from yurtdesk.extract import CikarimHatasi, GirdiHatasi, json_ayikla, ticket_cikar
 from yurtdesk.llm import LLMAyarlari
 from yurtdesk.schema import Oncelik
 
@@ -47,8 +47,8 @@ def test_basarili_cikarim_ve_maliyet():
     assert istemci.istekler[0]["model"] == "sahte-model"
 
 
-def test_kod_blogu_icindeki_json_ayiklanir():
-    assert _json_ayikla(f"İşte sonuç:\n```json\n{GECERLI_JSON}\n```")["kategori"] == "tesisat"
+def test_kod_blogu_icindekijson_ayiklanir():
+    assert json_ayikla(f"İşte sonuç:\n```json\n{GECERLI_JSON}\n```")["kategori"] == "tesisat"
 
 
 def test_gecersiz_cikti_sonra_duzeltme():

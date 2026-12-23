@@ -11,6 +11,7 @@ import streamlit as st
 from yurtdesk.ayarlar import GirisKoruyucu, KayanPencere, hiz_siniri, istemci_ip, llm_ayarli
 from yurtdesk.depo import TalepDeposu, depo_olustur
 from yurtdesk.extract import ButceHatasi, CikarimSonucu, girdiyi_dogrula, ticket_cikar
+from yurtdesk.iz import ticket_izi
 from yurtdesk.kural import kural_ile_cikar
 from yurtdesk.llm import LLMAyarlari, istemci_olustur
 from yurtdesk.rag import BM25Indeks, belgeleri_yukle
@@ -99,16 +100,23 @@ def llm_butcesi_al() -> bool:
 
 
 def cikar(metin: str) -> CikarimSonucu:
+    """Metni sınıflandırır ve sonucu (hata dahil) iz kaydına yazar."""
     girdiyi_dogrula(metin)  # geçersiz girdi model çağrısına ulaşmasın
     baglanti = llm()
-    if baglanti is None:
-        return kural_ile_cikar(metin)
-    ayarlar, istemci = baglanti
     try:
-        return ticket_cikar(metin, istemci, ayarlar, butce=llm_butcesi_al)
+        if baglanti is None:
+            sonuc = kural_ile_cikar(metin)
+        else:
+            ayarlar, istemci = baglanti
+            sonuc = ticket_cikar(metin, istemci, ayarlar, butce=llm_butcesi_al)
     except ButceHatasi:
         st.info("Sistem şu an yoğun; talebiniz geçici olarak kural tabanlı sınıflandırıldı.")
-        return kural_ile_cikar(metin)
+        sonuc = kural_ile_cikar(metin)
+    except Exception as e:
+        ticket_izi(metin, hata=e)
+        raise
+    ticket_izi(metin, sonuc)
+    return sonuc
 
 
 def mod_bilgisi() -> None:
