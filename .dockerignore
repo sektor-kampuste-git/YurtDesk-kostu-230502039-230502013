@@ -1,7 +1,7 @@
 .venv/
 .git/
 .env
-.streamlit/secrets.toml
+.streamlit/secrets*.toml
 veri/
 evals/sonuclar/
 __pycache__/
