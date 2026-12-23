@@ -155,3 +155,22 @@ def test_surumlu_guncelleme_kayit_yoksa_keyerror(depo):
     k = depo.getir(talep_id)
     with pytest.raises(KeyError):
         depo.guncelle(talep_id + 999, ticket=k.ticket, durum=Durum.ONAYLANDI, beklenen_guncelleme=k.guncelleme)
+
+
+def test_ayni_saat_adiminda_da_surum_ilerler(depo, monkeypatch):
+    """Windows'ta saat çözünürlüğü kaba: iki yazma aynı ana düşse bile eski sürüm kabul edilmemeli."""
+    import yurtdesk.depo as modul
+
+    donmus = modul.datetime(2026, 12, 23, 12, 0, tzinfo=modul.UTC)
+
+    class DonmusSaat(modul.datetime):
+        @classmethod
+        def now(cls, tz=None):
+            return donmus
+
+    monkeypatch.setattr(modul, "datetime", DonmusSaat)
+    talep_id = depo.ekle("B blok 3. kat musluk akıyor", sonuc())
+    gorulen = depo.getir(talep_id)
+    depo.guncelle(talep_id, ticket=gorulen.ticket, durum=Durum.REDDEDILDI, beklenen_guncelleme=gorulen.guncelleme)
+    with pytest.raises(CakismaHatasi):
+        depo.guncelle(talep_id, ticket=gorulen.ticket, durum=Durum.ONAYLANDI, beklenen_guncelleme=gorulen.guncelleme)

@@ -17,7 +17,7 @@ from abc import ABC, abstractmethod
 from collections.abc import Iterator
 from contextlib import contextmanager
 from dataclasses import dataclass, field
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from enum import Enum
 from pathlib import Path
 from typing import Any
@@ -201,7 +201,11 @@ class TalepDeposu(ABC):
         `beklenen_guncelleme` verilirse (okunan kaydın `guncelleme` değeri) kayıt o andan beri değiştiyse hiçbir şey
         yazılmaz ve CakismaHatasi yükselir. Kontrol UPDATE'in kendi koşuludur; eşzamanlı isteklerden biri kazanır.
         """
-        surum = [] if beklenen_guncelleme is None else [self._zaman_yaz(beklenen_guncelleme)]
+        simdi, surum = datetime.now(UTC), []
+        if beklenen_guncelleme is not None:
+            surum = [self._zaman_yaz(beklenen_guncelleme)]
+            # Saat aynı adımda kalsa (ya da geri alınsa) bile her yazma sürümü ilerletir.
+            simdi = max(simdi, beklenen_guncelleme + timedelta(microseconds=1))
         satirlar = self._calistir(
             "UPDATE {t} SET kategori = ?, oncelik = ?, blok = ?, kat = ?, oda = ?, ozet = ?, gerekce = ?, "
             "durum = ?, gorevli_notu = ?, guncelleme = ? WHERE id = ?"
@@ -210,7 +214,7 @@ class TalepDeposu(ABC):
                 *_ticket_sutunlari(ticket),
                 Durum(durum).value,
                 (gorevli_notu or "").strip() or None,
-                self._zaman_yaz(datetime.now(UTC)),
+                self._zaman_yaz(simdi),
                 talep_id,
                 *surum,
             ),
