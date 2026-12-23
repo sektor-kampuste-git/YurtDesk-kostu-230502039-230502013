@@ -3,6 +3,7 @@
 Kullanım:
     uv run python -m yurtdesk.eval ticket --yontem kural      # ağsız taban çizgisi
     uv run python -m yurtdesk.eval ticket --yontem llm        # .env'deki model
+    uv run python -m yurtdesk.eval ticket --yontem llm --aralik 4.5   # ücretsiz katman: çağrılar arası bekleme
     uv run python -m yurtdesk.eval rag                        # arama kalitesi (ağsız)
     uv run python -m yurtdesk.eval rag --llm                  # + cevap/atıf kalitesi
     uv run python -m yurtdesk.eval esik                       # RAG "bulamadım" eşiği taraması
@@ -18,6 +19,7 @@ import argparse
 import json
 import statistics
 import sys
+import time
 from collections.abc import Callable, Iterable
 from dataclasses import asdict, dataclass, field
 from datetime import datetime
@@ -351,11 +353,35 @@ def _kaydet(klasor: str | Path, ad: str, veri: Any) -> Path:
     return dosya
 
 
-def _llm() -> tuple[Any, Any]:
+class AralikliIstemci:
+    """OpenAI istemcisini sarar; ardışık `chat.completions.create` çağrıları arasında en az `aralik_sn` bekler.
+
+    Ücretsiz katmanların dakikalık istek sınırına (429) takılmadan eval çalıştırmak için. Yeniden denemeler de
+    aynı yoldan geçtiği için onlar da sınırlanır.
+    """
+
+    def __init__(self, istemci: Any, aralik_sn: float, saat: Callable[[], float] = time.monotonic,
+                 uyu: Callable[[float], None] = time.sleep):  # fmt: skip
+        self._istemci, self._aralik, self._saat, self._uyu = istemci, aralik_sn, saat, uyu
+        self._son: float | None = None
+        self.chat = self  # istemci.chat.completions.create(...) yolunu korur
+        self.completions = self
+
+    def create(self, **kwargs: Any) -> Any:
+        if self._son is not None:
+            kalan = self._aralik - (self._saat() - self._son)
+            if kalan > 0:
+                self._uyu(kalan)
+        self._son = self._saat()
+        return self._istemci.chat.completions.create(**kwargs)
+
+
+def _llm(aralik_sn: float = 0.0) -> tuple[Any, Any]:
     from .llm import LLMAyarlari, istemci_olustur
 
     ayarlar = LLMAyarlari.ortamdan()
-    return ayarlar, istemci_olustur(ayarlar)
+    istemci = istemci_olustur(ayarlar)
+    return ayarlar, (AralikliIstemci(istemci, aralik_sn) if aralik_sn > 0 else istemci)
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -379,13 +405,21 @@ def main(argv: list[str] | None = None) -> int:
 
     for alt_p in (pt, pr, pe):
         alt_p.add_argument("--cikti", default="evals/sonuclar")
+    for alt_p in (pt, pr):
+        alt_p.add_argument(
+            "--aralik",
+            type=float,
+            default=0.0,
+            metavar="SN",
+            help="LLM çağrıları arası en az bekleme (ücretsiz katman hız sınırı için, ör. 4.5)",
+        )
     a = p.parse_args(argv)
 
     try:
         if a.komut == "ticket":
             ornekler = ticket_verisi_yukle(a.veri)
             if a.yontem == "llm":
-                ayarlar, istemci = _llm()
+                ayarlar, istemci = _llm(a.aralik)
                 r = ticket_degerlendir(ornekler, lambda m: ticket_cikar(m, istemci, ayarlar), ayarlar.model)
             else:
                 r = ticket_degerlendir(ornekler, kural_ile_cikar, "kural-tabanlı")
@@ -395,7 +429,7 @@ def main(argv: list[str] | None = None) -> int:
             indeks = BM25Indeks(belgeleri_yukle())
             istemci = ayarlar = None
             if a.llm:
-                ayarlar, istemci = _llm()
+                ayarlar, istemci = _llm(a.aralik)
             r = rag_degerlendir(rag_verisi_yukle(a.veri), indeks, a.esik, istemci, ayarlar)
             print(rag_raporu_metni(r))
             print(f"\nAyrıntılar: {_kaydet(a.cikti, 'rag' + ('_llm' if a.llm else ''), asdict(r))}")

@@ -9,3 +9,4 @@ __pycache__/
 evals/sonuclar/*.json
 .claude/
 .ruff_cache/
+.serena/

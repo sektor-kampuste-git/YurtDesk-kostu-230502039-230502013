@@ -102,6 +102,27 @@ def test_uydurma_atif_tespit_edilir(indeks):
     assert c.gecersiz_atiflar == ["99"]
 
 
+def test_getirilen_metindeki_capraz_referans_uydurma_sayilmaz(indeks):
+    # Madde 10'un kendi metni "Madde 22 uygulanır" der; bunu aktarmak uydurma değildir, kaynak da değildir.
+    istemci = SahteIstemci("Bildirimsiz geceleyen öğrenci hakkında Madde 22 uygulanır [Madde 10].")
+    c = cevapla("Gece izni nasıl alınır?", indeks, istemci, AYARLAR)
+    assert "10" in {b.madde.no for b in c.kaynaklar} and "22" not in {b.madde.no for b in c.kaynaklar}
+    assert c.gecersiz_atiflar == []
+    assert c.atiflar == ["10"]
+
+
+@pytest.mark.parametrize("cevap", ["Kınama verilir [Madde 22].", "Kınama verilir [Madde 10, Madde 22]."])
+def test_capraz_referans_koseli_kaynak_gosterilirse_gecersizdir(indeks, cevap):
+    # Madde 22'nin metni modele verilmedi; onu kaynak göstermek doğrulanamaz.
+    c = cevapla("Gece izni nasıl alınır?", indeks, SahteIstemci(cevap), AYARLAR)
+    assert c.gecersiz_atiflar == ["22"]
+
+
+def test_yalnizca_capraz_referans_iceren_cevap_atifsizdir(indeks):
+    c = cevapla("Gece izni nasıl alınır?", indeks, SahteIstemci("Madde 22 uygulanır."), AYARLAR)
+    assert c.atifsiz is True
+
+
 def test_atifsiz_cevap_uyarilir(indeks):
     c = cevapla("Ziyaretçi saatleri nedir?", indeks, SahteIstemci("Akşam dokuza kadar."), AYARLAR)
     assert c.atifsiz is True

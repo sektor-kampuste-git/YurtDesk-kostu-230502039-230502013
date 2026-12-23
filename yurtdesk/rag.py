@@ -32,6 +32,7 @@ BULUNAMADI_CUMLESI = "Yönetmelikte bu soruya ilişkin bir hüküm bulamadım."
 _MADDE_BASLIGI = re.compile(r"^\s*(?:#+\s*)?madde\s+(\d+)\s*[-–—:.]?\s*(.*)$", re.IGNORECASE)
 _BOLUM_BASLIGI = re.compile(r"^\s*#+\s*(.*\bBÖLÜM\b.*)$", re.IGNORECASE)
 _ATIF = re.compile(r"madde\s+(\d+)", re.IGNORECASE)
+_KOSELI = re.compile(r"\[[^\]]*\]")
 
 _DURAK_KELIMELER = frozenset(
     """ve veya ile ya da de ki mi mı mu mü bir bu şu o ne neden nasıl hangi kaç için gibi çok en daha ama fakat
@@ -219,6 +220,19 @@ def _guvenli(metin: str) -> str:
     return metin.replace("<", "‹").replace(">", "›")
 
 
+def _atiflari_ayikla(cevap: str, bulgular: list[Bulgu]) -> tuple[list[str], list[str]]:
+    """Cevaptaki (atıflar, geçersiz atıflar) madde numaraları.
+
+    Getirilen metnin kendi içindeki çapraz referansı ("...hakkında Madde 22 uygulanır") aktarmak atıf değildir.
+    Aynı madde köşeli parantezle kaynak gösterilirse ([Madde 22]) metni modele verilmediği için geçersizdir.
+    """
+    getirilen = {b.madde.no for b in bulgular}
+    capraz = {no for b in bulgular for no in _ATIF.findall(b.madde.metin)} - getirilen
+    koseli = {no for parca in _KOSELI.findall(cevap) for no in _ATIF.findall(parca)}
+    atiflar = [no for no in dict.fromkeys(_ATIF.findall(cevap)) if no in koseli or no not in capraz]
+    return atiflar, [no for no in atiflar if no not in getirilen]
+
+
 def soruyu_dogrula(soru: str) -> str:
     temiz = " ".join((soru or "").split())
     if len(temiz) < 3:
@@ -267,8 +281,7 @@ def cevapla(
     gt = (yanit.usage.prompt_tokens or 0) if yanit.usage else 0
     ct = (yanit.usage.completion_tokens or 0) if yanit.usage else 0
 
-    atiflar = list(dict.fromkeys(_ATIF.findall(cevap)))
-    gecerli = {b.madde.no for b in bulgular}
+    atiflar, gecersiz_atiflar = _atiflari_ayikla(cevap, bulgular)
     bulundu = BULUNAMADI_CUMLESI.rstrip(".") not in cevap
     return RagCevap(
         cevap=cevap or BULUNAMADI_CUMLESI,
@@ -276,7 +289,7 @@ def cevapla(
         bulundu=bulundu and bool(cevap),
         mod="llm",
         atiflar=atiflar,
-        gecersiz_atiflar=[a for a in atiflar if a not in gecerli],
+        gecersiz_atiflar=gecersiz_atiflar,
         model=ayarlar.model,
         girdi_token=gt,
         cikti_token=ct,

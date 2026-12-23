@@ -3,6 +3,7 @@ import json
 import pytest
 
 from yurtdesk.eval import (
+    AralikliIstemci,
     esik_tara,
     main,
     rag_degerlendir,
@@ -115,3 +116,28 @@ def test_cli_llm_ayarsiz_anlasilir_hata(tmp_path, monkeypatch, capsys):
     monkeypatch.setattr("yurtdesk.llm.load_dotenv", lambda: None)
     assert main(["ticket", "--yontem", "llm", "--cikti", str(tmp_path)]) == 2
     assert "LLM_" in capsys.readouterr().err
+
+
+def test_aralikli_istemci_cagrilar_arasi_bekler():
+    cagrilar, uykular, saat = [], [], [100.0]
+
+    class Sahte:
+        class chat:  # noqa: N801
+            class completions:  # noqa: N801
+                @staticmethod
+                def create(**kw):
+                    cagrilar.append(kw)
+                    return "yanit"
+
+    def uyu(sn):
+        uykular.append(sn)
+        saat[0] += sn
+
+    ist = AralikliIstemci(Sahte, 4.5, saat=lambda: saat[0], uyu=uyu)
+    assert ist.chat.completions.create(model="m") == "yanit"  # ilk çağrı beklemez
+    saat[0] += 1.0
+    ist.chat.completions.create(model="m")  # 1 sn geçti → 3.5 sn bekler
+    saat[0] += 10.0
+    ist.chat.completions.create(model="m")  # aralık zaten geçti → beklemez
+    assert uykular == [pytest.approx(3.5)]
+    assert len(cagrilar) == 3
