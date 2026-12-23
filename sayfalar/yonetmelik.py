@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import streamlit as st
+from openai import OpenAIError
 
 from sayfalar.ortak import hiz_izni, llm, llm_butcesi_al, yonetmelik
 from yurtdesk.iz import rag_izi
@@ -78,7 +79,11 @@ if soru and hiz_izni("rag_zamanlari", maks=8):
         try:
             with st.spinner("Yönetmelik taranıyor…"):
                 # Bütçe dolduysa cevap üretilmez, ilgili maddeler gösterilir.
-                c = cevapla(soru, indeks, istemci, ayarlar, butce=llm_butcesi_al)
+                try:
+                    c = cevapla(soru, indeks, istemci, ayarlar, butce=llm_butcesi_al)
+                except OpenAIError as e:
+                    rag_izi(soru, hata=e)
+                    c = cevapla(soru, indeks)
         except ValueError as e:
             sonuc: RagCevap | str = str(e)
             st.warning(sonuc)

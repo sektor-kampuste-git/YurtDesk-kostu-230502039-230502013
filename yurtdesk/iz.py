@@ -45,7 +45,7 @@ def _satirlar(yol: Path) -> list[dict[str, Any]]:
         ham = yol.read_text(encoding="utf-8")
     except OSError:
         return []
-    for satir in ham.splitlines():
+    for satir in ham.split("\n"):  # splitlines, metindeki U+2028 gibi ayraçlarda da bölerdi
         try:
             kayit = json.loads(satir)
         except json.JSONDecodeError:

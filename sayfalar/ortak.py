@@ -7,6 +7,7 @@ import time
 from pathlib import Path
 
 import streamlit as st
+from openai import OpenAIError
 
 from yurtdesk.ayarlar import GirisKoruyucu, KayanPencere, hiz_siniri, istemci_ip, llm_ayarli
 from yurtdesk.depo import TalepDeposu, depo_olustur
@@ -111,6 +112,10 @@ def cikar(metin: str) -> CikarimSonucu:
             sonuc = ticket_cikar(metin, istemci, ayarlar, butce=llm_butcesi_al)
     except ButceHatasi:
         st.info("Sistem şu an yoğun; talebiniz geçici olarak kural tabanlı sınıflandırıldı.")
+        sonuc = kural_ile_cikar(metin)
+    except OpenAIError as e:  # kesinti, hız sınırı, zaman aşımı: acil bir arıza yine bildirilebilmeli
+        ticket_izi(metin, hata=e)
+        st.info("Yapay zeka servisine şu an ulaşılamıyor; talebiniz kural tabanlı sınıflandırıldı.")
         sonuc = kural_ile_cikar(metin)
     except Exception as e:
         ticket_izi(metin, hata=e)

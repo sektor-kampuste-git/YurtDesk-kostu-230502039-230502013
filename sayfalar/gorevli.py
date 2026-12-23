@@ -193,7 +193,7 @@ with st.container(horizontal=True, gap="medium", vertical_alignment="center"):
         izler = izleri_oku(20)
         st.caption("Son 20 model çağrısı. Kişisel veriler gizlenir, kayıtlar 30 gün sonra silinir.")
         if izler:
-            st.dataframe([{a: str(i.get(a)) for a in IZ_ALANLARI} for i in izler], hide_index=True)
+            st.dataframe([{a: csv_guvenli(str(i.get(a))) for a in IZ_ALANLARI} for i in izler], hide_index=True)
         else:
             st.markdown("Henüz kayıt yok. Bir talep önizlenince burada görünür.")
 if ist.acik_acil:

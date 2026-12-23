@@ -67,3 +67,12 @@ def test_kapatilabilir(monkeypatch, tmp_path):
 def test_prompt_surumu_prompta_gore_degisir():
     assert iz.prompt_surumu("a") != iz.prompt_surumu("b")
     assert iz.prompt_surumu("a") == iz.prompt_surumu("a")
+
+
+@pytest.mark.parametrize("ayrac", ["\u2028", "\u2029", "\x85", "\x0b"])
+def test_unicode_satir_ayraci_kaydi_bolmez(yol, ayrac):
+    metin = f"Oda 312 musluk{ayrac}akıyor"
+    iz.ticket_izi(metin, kural_ile_cikar(metin))
+    assert [k["girdi"] for k in iz.oku()] == [metin]
+    iz.eskileri_sil(yol, 30)
+    assert len(iz.oku()) == 1

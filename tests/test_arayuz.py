@@ -311,3 +311,53 @@ def test_iz_kaydi_yazilir_ve_panelde_gorunur(tmp_path):
 def test_ogrenciye_gizlilik_bilgisi_gosterilir():
     at = _calistir("sayfalar/ogrenci.py")
     assert any("İsim yazmayın" in c.value for c in at.caption)
+
+
+@pytest.fixture
+def ulasilamayan_model(monkeypatch):
+    import httpx
+    import streamlit as st
+    from openai import APIConnectionError
+    from openai.resources.chat.completions import Completions
+
+    def kesinti(*_, **__):
+        raise APIConnectionError(request=httpx.Request("POST", "http://127.0.0.1:1"))
+
+    monkeypatch.setattr(Completions, "create", kesinti)
+
+    for k, v in {"LLM_BASE_URL": "http://127.0.0.1:1", "LLM_API_KEY": "x", "LLM_MODEL": "m"}.items():
+        monkeypatch.setenv(k, v)
+    st.cache_resource.clear()
+    yield
+    st.cache_resource.clear()
+
+
+def test_model_servisi_cokunce_talep_yine_gonderilebilir(ulasilamayan_model):
+    """23.12 ölçümünde sağlayıcı 503 verdi; acil bir arızayı bildiren öğrenci hata ekranında kalmamalı."""
+    from yurtdesk import iz
+
+    at = _calistir("sayfalar/ogrenci.py")
+    at.text_area[0].set_value("312 numaralı odada prizden kıvılcım çıktı").run()
+    _buton(at, "Önizle").click().run()
+    assert not at.exception and not at.error
+    assert any("ulaşılamıyor" in i.value for i in at.info)
+    assert at.session_state.onizleme[1].model == "kural-tabanlı"
+    assert any(k.get("hata") == "APIConnectionError" for k in iz.oku())  # kesinti izlerde görünür
+
+
+def test_model_servisi_cokunce_maddeler_gosterilir(ulasilamayan_model):
+    at = _calistir("sayfalar/yonetmelik.py")
+    at.chat_input[0].set_value("Odamda kettle kullanabilir miyim?").run()
+    assert not at.exception and not at.error
+    assert at.session_state.rag_gecmisi[-1][1].mod == "cikarimsal"
+
+
+def test_iz_tablosu_formul_calistirmaz():
+    """Tablo CSV olarak indirilebilir; öğrenci metni formülle başlayabilir."""
+    at = _calistir("sayfalar/ogrenci.py")
+    at.text_area[0].set_value('=HYPERLINK("http://x","tıkla") musluk akıyor').run()
+    _buton(at, "Önizle").click().run()
+    at = _calistir("sayfalar/gorevli.py")
+    at.text_input[0].set_value("test-sifresi")
+    _buton(at, "Giriş yap").click().run()
+    assert at.dataframe[0].value["girdi"][0].startswith("'=")

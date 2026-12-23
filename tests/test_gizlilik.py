@@ -20,6 +20,13 @@ AYARLAR = LLMAyarlari(base_url="http://sahte", api_key="x", model="sahte-model")
         ("ogrenci.adi@ornek.edu.tr yazın", "[E-POSTA] yazın"),
         ("iade: TR33 0006 1005 1978 6457 8413 26", "iade: [IBAN]"),
         ("TR330006100519786457841326", "[IBAN]"),
+        ("TR33-0006-1005-1978-6457-8413-26", "[IBAN]"),
+        ("0532.123.45.67 arayın", "[TELEFON] arayın"),
+        ("0532/123/45/67 ya da 0532  123  4567", "[TELEFON] ya da [TELEFON]"),
+        ("00905321234567", "[TELEFON]"),
+        ("ev 0262 123 45 67", "ev [TELEFON]"),
+        ("TC 100 000 001 46", "TC [TCKN]"),
+        ("TC 100.000.001-46", "TC [TCKN]"),
     ],
 )
 def test_kisisel_veri_maskelenir(metin, beklenen):
@@ -27,7 +34,15 @@ def test_kisisel_veri_maskelenir(metin, beklenen):
 
 
 @pytest.mark.parametrize(
-    "metin", ["B blok 3. kat 312 numaralı oda", "saat 23.00-07.00 arası", "Madde 14, 2026 yılı, 1500 TL", "oda 0512"]
+    "metin",
+    [
+        "B blok 3. kat 312 numaralı oda",
+        "saat 23.00-07.00 arası",
+        "Madde 14, 2026 yılı, 1500 TL",
+        "oda 0512",
+        "05.12.2026 230 numaralı oda",
+        "312 313 314 15 numaralı odalar",
+    ],
 )
 def test_konum_ve_sayilar_bozulmaz(metin):
     assert maskele(metin) == metin
