@@ -315,13 +315,12 @@ def test_ogrenciye_gizlilik_bilgisi_gosterilir():
 
 @pytest.fixture
 def ulasilamayan_model(monkeypatch):
-    import httpx
     import streamlit as st
     from openai import APIConnectionError
     from openai.resources.chat.completions import Completions
 
     def kesinti(*_, **__):
-        raise APIConnectionError(request=httpx.Request("POST", "http://127.0.0.1:1"))
+        raise APIConnectionError(request=None)
 
     monkeypatch.setattr(Completions, "create", kesinti)
 
