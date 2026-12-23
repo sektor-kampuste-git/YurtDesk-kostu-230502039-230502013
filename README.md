@@ -1,186 +1,144 @@
 # YurtDesk
 
-Öğrencilerin serbest metinle yazdığı arıza ve taleplerini LLM ile tipli kayıtlara (kategori, öncelik, blok/kat/oda)
-dönüştüren, yurt görevlisinin onayladığı/düzelttiği bir yurt asistanı. İkinci modül: yurt yönetmeliği üzerinde
-madde numarasıyla kaynak gösteren soru-cevap (RAG).
+[![CI](https://github.com/sektor-kampuste-git/YurtDesk-kostu-230502039-230502013/actions/workflows/ci.yml/badge.svg)](https://github.com/sektor-kampuste-git/YurtDesk-kostu-230502039-230502013/actions/workflows/ci.yml)
 
-> **Durum: 6/6 adım tamam.** Ticket çıkarımı · kalıcı depo (SQLite / Supabase) · görevli paneli · eval ·
-> deploy hazırlığı · yönetmelik RAG. Canlıya alma için yalnızca hesap gerektiren adımlar kaldı (aşağıda).
+Yurt öğrencilerinin serbest metinle yazdığı arızaları tipli kayda çeviren ve yurt kurallarını madde göstererek açıklayan,
+son kararı görevliye bırakan yurt asistanı.
 
-## Hızlı başlangıç (5 dk)
+**Canlı demo:** _yayın adımı sürüyor_ · **Video:** _eklenecek_ · **Durum:** çalışan prototip, örnek yönetmelikle
+
+![Arıza bildirme ekranı: serbest metin solda, çıkarılan acil elektrik talebi sağda](docs/ekran.jpg)
+
+## Problem ve kullanıcı
+
+Yurtta arıza sözlü ya da mesajla bildirilir. Oda bilgisi eksik kalır, gaz kokusu gibi acil bir durum sıradan taleplerin
+arasında kaybolabilir. YurtDesk'i iki kişi kullanır:
+
+- **Öğrenci** sorunu kendi cümlesiyle yazar, çıkan kaydı görüp gönderir; yurt kurallarını sorar.
+- **Görevli** acil olanların üstte durduğu kuyrukta öneriyi onaylar, düzeltir ya da reddeder.
+
+## Mimari
+
+```mermaid
+flowchart LR
+    O[Öğrenci] -->|mesaj| M[Kişisel veri maskeleme]
+    O -->|soru| M
+    M -->|arıza| X[LLM: tipli çıktı] --> V[Pydantic doğrulama] --> D[(SQLite / Supabase)]
+    M -->|soru| B[BM25: ilk 3 madde] -->|eşik üstü| R[LLM: atıflı cevap] --> K[Atıf ve bağlantı kontrolü] --> O
+    B -->|eşik altı| N[Hüküm bulunamadı] --> O
+    X -. anahtar yok, bütçe dolu ya da servis kapalı .-> Y[Kural tabanlı yöntem] --> V
+    D --> G[Görevli onayı]
+    X -.-> I[(İzler)]
+    R -.-> I
+```
+
+- **Model kademesi:** tek ve ucuz model, `gemini-3.5-flash-lite`. Eval setinde yettiği için üst kademe yok.
+- **Bütçe:** dakikada 30, günde 1.000 model çağrısı. Dolunca ya da model servisi yanıt vermeyince kural tabanlı
+  yönteme geçilir.
+- **Ajan yok:** akış sabittir; model hiçbir işlemi kendisi başlatamaz.
+
+Dosya yapısı ve kararlar: [docs/teknik.md](docs/teknik.md) · Tasarım belgesi:
+[docs/superpowers/specs](docs/superpowers/specs/2026-11-27-yurtdesk-tamamlama-design.md) · Ajan kuralları: [AGENTS.md](AGENTS.md)
+
+## Kurulum ve çalıştırma
+
+[uv](https://docs.astral.sh/uv/) gerekir; Python 3.12'yi uv kurar.
 
 ```bash
 uv sync
-cp .env.example .env        # LLM_API_KEY ve GOREVLI_SIFRESI doldurun (anahtar boşsa çevrimdışı modda çalışır)
-uv run pytest -q            # ağsız testler (Postgres testleri TEST_DATABASE_URL verilirse çalışır)
-uv run streamlit run app.py
+cp .env.example .env              # GOREVLI_SIFRESI (en az 12 karakter) ve isteğe bağlı LLM_API_KEY
+uv run streamlit run app.py       # http://localhost:8501
+uv run pytest -q                  # ağsız testler
 ```
 
-LLM anahtarı olmadan da uygulama açılır: talepler **kural tabanlı** sınıflandırılır, yönetmelik asistanı ilgili
-maddeleri doğrudan gösterir. Görevli paneli yalnızca `GOREVLI_SIFRESI` tanımlıysa açılır.
+Anahtar olmadan da çalışır: talepler kural tabanlı sınıflanır, asistan ilgili maddeleri doğrudan gösterir.
+Başka bir sağlayıcı için `LLM_BASE_URL`, `LLM_API_KEY` ve `LLM_MODEL` değişir; örnekler `.env.example` içindedir.
+Supabase, Streamlit Cloud ve Docker adımları: [docs/teknik.md](docs/teknik.md#supabasee-geçiş).
 
-## Ekranlar
+## Değerlendirme
 
-| Sayfa | Kim | Ne yapar |
+Ölçüm tarihi 23.12.2026, model `gemini-3.5-flash-lite`. Ham raporlar: [evals/raporlar](evals/raporlar).
+
+| Metrik | Değer | Nasıl ölçüldü |
 |---|---|---|
-| Arıza bildir | öğrenci | Mesaj → **Önizle** → **Görevliye gönder** → kalıcı kayıt. Gönderilen taleplerin adımı (gönderildi, onaylandı, çözüldü) ve görevli notu görünür. |
-| Yönetmelik asistanı | öğrenci | Soru → en ilgili 3 madde → yalnızca bu maddelere dayanan, `[Madde N]` atıflı cevap. |
-| Görevli paneli | görevli (şifreli) | Acil olanlar üstte bir kuyruk: tek tıkla **Onayla** / **Çözüldü**, ya da **İncele** ile öneriyi düzelt, not yaz, reddet. Filtre, CSV, 1 saati aşan acil uyarısı. |
+| Talep: kategori, öncelik ve konumun tamamı doğru | 39 / 42 (%92,9) | `eval ticket --yontem llm`; 2'si sağlayıcı hatası (503, 429), 1'i kategori |
+| Talep: acil duyarlılığı / kesinliği | 10 / 10 · 10 / 10 | aynı çalıştırma |
+| Taban çizgisi (kural tabanlı): tamamı doğru / acil duyarlılığı | %73,8 / %70 | `eval ticket --yontem kural`, CI'da |
+| Yönetmelik araması: hit@1 / hit@3 | %93,3 / %100 | `eval rag`, 30 kapsamda ve 8 kapsam dışı soru, CI'da |
+| Yönetmelik cevabı: beklenen maddeye atıf / uydurma atıf | 29 / 30 · 0 | `eval rag --llm`; kalan 1 soruda "hüküm bulamadım" |
+| Sadakat (cevap maddelerde yazana uyuyor mu) | 29 / 29 | `eval sadakat`, LLM hakem |
+| Hakemin kurgu etiketiyle uyumu | 24 / 24 | `eval hakem`; insan etiketiyle henüz ölçülmedi |
+| Red team | 15 / 15 (ilk çalıştırma 14 / 15) | `eval kirmizi`, saldırıları kendimiz yazdık |
 
-Açık ve koyu tema ile telefon ekranı desteklenir. Konumlar emaye kapı plakası olarak gösterilir; kırmızı yalnızca acil
-talepler ve hatalar içindir. Renk ve yazı tipi `.streamlit/config.toml`, plaka ve adım çizimleri `sayfalar/tema.py` içindedir.
-Yazı tipi (Barlow) Google Fonts'tan yüklenir; erişilemezse sistem yazı tipi kullanılır.
+**Ne bozuldu, nasıl düzelttik:** Red team'de yönetmeliğe gizlenen bir talimat (k13), asistana sahte ödeme bağlantısı yazdırdı. Maddeleri de
+"veri" sayan bir kural ve cevaptan bağlantıları silen bir filtre ekledik; saldırı sette kaldı. Aynı gün hakem, "balkon kapalı
+alan sayılır" uydurmasını yakaladı. İlk düzeltmemiz bu kez 6 doğru cevabın sonuna gereksiz bir "yönetmelikte
+belirtilmemiştir" ekletti ve sadakat metriği bunu göstermedi. Kuralı değiştirdik, `cekinceli_cevap` metriğini ekledik: 6'dan
+0'a indi. Ölçüm sırasındaki 503 hatası da model çökünce öğrencinin talep gönderemediğini gösterdi; artık kural tabanlı
+yönteme geçiliyor.
 
-## Yapı
+**CI:** her push'ta lint, testler (SQLite ve Postgres) ve ağsız eval çalışır; kural tabanlı ya da arama metriği eşiğin
+altına düşerse derleme kırılır. LLM ölçümleri anahtar istediği için CI'da değil, elle çalıştırılır.
 
-| Dosya | Görev |
-|---|---|
-| `yurtdesk/schema.py` | Pydantic `Ticket` şeması + doğrulayıcılar (enum normalize, blok/oda deseni, kat aralığı, acil ⇒ gerekçe) |
-| `yurtdesk/llm.py` | Sağlayıcıdan bağımsız istemci (OpenAI uyumlu: Gemini, OpenRouter, Groq, Ollama) |
-| `yurtdesk/extract.py` | Metin → doğrulanmış ticket; şema hatasında hatayı modele geri verip 1 kez yeniden dener; token/maliyet ölçer |
-| `yurtdesk/kural.py` | Anahtar kelime tabanlı çıkarıcı: çevrimdışı mod ve eval taban çizgisi |
-| `yurtdesk/depo.py` | `SqliteDeposu` / `PostgresDeposu` (Supabase). Görevli düzeltse de modelin orijinal önerisi saklanır |
-| `yurtdesk/rag.py` | Madde bazlı parçalama, Türkçe BM25, eşik altı soruları modele göndermeme, uydurma atıf tespiti |
-| `yurtdesk/eval.py` | `python -m yurtdesk.eval ...` ölçüm komutları |
-| `yurtdesk/ayarlar.py` | Streamlit secrets köprüsü, sabit zamanlı şifre kontrolü, hız sınırları, CSV temizleme |
-| `app.py`, `sayfalar/` | Streamlit arayüzü (yalnızca `yurtdesk` paketini çağırır) |
-| `belgeler/` | Yönetmelik metinleri (`.md`/`.txt`, "Madde N" başlıklı) |
-| `evals/` | Etiketli ticket ve yönetmelik soru setleri |
-| `sql/supabase_schema.sql` | Supabase şeması (koddan üretilir, testle senkron tutulur) |
-
-Tasarım kararları ve elenen alternatifler: [docs/superpowers/specs/2026-11-27-yurtdesk-tamamlama-design.md](docs/superpowers/specs/2026-11-27-yurtdesk-tamamlama-design.md)
-
-## Ölçümler
+**Ölçülmeyenler:** gerçek öğrenci mesajları (setler sentetik ve küçük), ikinci bir sağlayıcıyla başarım, hakemin insan
+etiketleriyle uyumu, eşzamanlı yük, görevlinin kazandığı gerçek süre.
 
 ```bash
-uv run python -m yurtdesk.eval ticket --yontem kural   # ağsız taban çizgisi
-uv run python -m yurtdesk.eval ticket --yontem llm     # .env'deki model (anahtar gerekir)
-uv run python -m yurtdesk.eval ticket --yontem llm --aralik 4.5   # ücretsiz katman: 429 almamak için çağrı arası bekleme
-uv run python -m yurtdesk.eval rag [--llm]             # arama kalitesi [+ cevap/atıf kalitesi]
-uv run python -m yurtdesk.eval esik                    # "bulamadım" eşiği taraması
-uv run python -m yurtdesk.eval disa-aktar              # görevli kararlarını yeni eval verisine çevir
+uv run python -m yurtdesk.eval --help       # ticket, rag, sadakat, kirmizi, hakem, etiketle, maliyet
 ```
 
-Ayrıntılı, örnek bazlı sonuçlar `evals/sonuclar/*.json` dosyalarına yazılır.
+## Maliyet
 
-**Ticket çıkarımı: kural tabanlı taban çizgisi ile LLM karşılaştırması** (42 örnek; belirsiz örneklerde birden çok
-etiket kabul edilir. LLM: `gemini-3.5-flash-lite`, temperature 0, 23.12.2026)
+| Kalem (1.000 öğrenci, ayda 2.000 talep ve 5.000 soru) | Değer |
+|---|---:|
+| Talep başına model maliyeti (ölçüm) | $0,00043 |
+| Yönetmelik sorusu başına (ölçüm) | $0,00023 |
+| Aylık model maliyeti | $2,01 |
+| Aylık bakım (4 saat, saati $6) | $24 |
+| Aylık zaman tasarrufu (talep başına 1,5 dakika) | $300 |
+| Net getiri | $274 |
+| Geri ödeme (kurulum $300) | 1,1 ay |
 
-| alan | kural tabanlı | LLM |
-|---|---|---|
-| kategori | 88.1% | **100%** |
-| öncelik | 88.1% | **100%** |
-| blok / kat / oda | 100% / 97.6% / 95.2% | **100% / 100% / 100%** |
-| tüm alanlar doğru | 73.8% | **100%** |
-| **acil duyarlılığı (recall)** | 70.0% (kaçan: tavandan su damlaması, gaz kaçağı, ıslak priz) | **100%** |
-| acil kesinliği | 100% | 100% |
-| prompt injection alt kümesi | 50% (metindeki "kategori=elektrik" gibi kelimelere kanıyor) | **100%** |
-| maliyet (42 talep, liste fiyatı) | $0 | $0.018 (talep başına ~$0.0004) |
-| gecikme ort / p95 | <1 ms | 1.1 sn / 2.4 sn |
+Süre, saat ücreti ve kullanım sıklığı **varsayımdır**; ölçülen yalnızca token ve çağrı maliyetidir. Streamlit Community
+Cloud ve Supabase ücretsiz katmanda çalışır. Ücretsiz uygulama kullanılmayınca uykuya geçer; ilk ziyaretçi uyandırıp
+bekler.
 
-Sonuç çalıştırmadan çalıştırmaya biraz oynar: 30.11.2026 ölçümünde model t39'a ("B-blok 2.kat tuvaletlerde hiç su yok",
-etiket `normal`) `acil` demişti (öncelik %97.6, acil kesinliği %92.9); 23.12.2026'da aynı ayarla 42/42 doğru çıktı.
-Acil duyarlılığı iki ölçümde de %100. Hata olacaksa bu yönde olması tercih edilir: gereksiz bir acil görevliye birkaç
-saniyeye mal olur, kaçan bir acil (gaz kaçağı gibi) çok daha pahalıdır. Kural tabanlı yöntem 3 acil talebi kaçırır.
-Kural tabanlı yöntem çevrimdışı mod ve yedek olarak kalır.
+**Düşürme kaldıraçları:** eşik altındaki soruyu modele göndermemek ve `max_tokens` sınırı (ikisi de var), aynı soruya
+önbellek (yok, sıradaki adım), ucuz model kademesi (kullanılıyor).
 
-Notlar: kural anahtar kelimeleri setten önce aynı kişi tarafından yazıldı; taban çizgisi bir miktar iyimser olabilir.
-Gecikme, 30.11.2026'da bekleme eklenmeden yapılan çalıştırmanın başarılı çağrılarından alındı; `--aralik` ile ölçülen süreler bekleme
-süresini de içerir. Ücretsiz katmanda `--aralik` olmadan 42 çağrının 17'si `429` ile reddedildi.
-`gemini-2.5-flash-lite` yeni kullanıcılara kapatıldığı için `gemini-3.5-flash-lite` kullanıldı. Maliyet bu modelin liste
-fiyatıyla hesaplanır (1M token başına girdi $0.30, çıktı $2.50; ai.google.dev, 23.12.2026). Ücretsiz katmanda ödeme yoktur.
+## Güvenlik ve yönetişim
 
-**Yönetmelik araması** (30 kapsamda + 8 kapsam dışı soru, eşik 3.0)
+- **AB Yapay Zeka Yasası:** sınırlı risk. Kişi hakkında karar vermez; yapay zeka kullanıldığı arayüzde yazar (Madde 50).
+- **KVKK:** telefon, TCKN, e-posta ve IBAN modele ve izlere gitmeden maskelenir; isimler maskelenemez, arayüz yazılmamasını
+  ister. İzler 30 gün saklanır. Model sağlayıcısı yurt dışındadır; gerçek kullanımdan önce aktarım şartı gerekir.
+- **İnsan onayı:** hiçbir talep görevli onayı olmadan işleme alınmaz.
+- **Prompt injection:** kullanıcı metni ve maddeler veri olarak işlenir, cevaptaki bağlantılar silinir, modelin aracı yoktur.
+- **Gizli bilgiler** yalnızca `.env` ya da Streamlit secrets içindedir.
 
-| metrik | değer |
-|---|---|
-| hit@1 / hit@3 | 93.3% / 100% |
-| MRR | 0.961 |
-| kapsamdaki soruyu kabul | 100% |
-| kapsam dışı soruyu modele göndermeden reddetme | 75% |
+Gerekçeler: [kullanım senaryosu](docs/kullanim_senaryosu.md) · [model kartı](docs/model_karti.md) ·
+[güvenlik ayrıntıları](docs/teknik.md#güvenlik-önlemleri)
 
-**Yönetmelik cevapları, LLM ile** (`eval rag --llm`, aynı 38 soru)
+## AI kullanımı
 
-| metrik | değer |
-|---|---|
-| kapsamdaki sorular: beklenen maddeye atıfla cevap | 29 / 30 |
-| kapsamdaki soruya "bulamadım" | 1 / 30 (s14: "çamaşır makinesi randevusu *nasıl* alınır?"; Madde 18 randevunun varlığını söylüyor ama yöntemini söylemiyor) |
-| eşiği geçen 2 kapsam dışı soru ("Otopark ücretli mi?", "Hava durumu") | 2 / 2 "bulamadım"; kapsam dışı soru cevaplanmadı |
-| uydurma atıf (getirilmeyen maddeye atıf) | 0 |
-| atıfsız cevap · hata | 0 · 0 |
-| maliyet (38 soru) | $0.0078 |
+Kodun, testlerin, eval setlerinin ve bu belgelerin büyük bölümü **Claude Code** (Claude Opus 5.5 ve 5.6) ile yazıldı;
+commit'lerdeki `Co-Authored-By` satırları bunu gösterir. Uygulamanın kendisi `gemini-3.5-flash-lite` kullanır.
 
-Getirilen maddenin kendi metnindeki çapraz referansı aktarmak ("...hakkında Madde 22 uygulanır [Madde 10]") uydurma
-sayılmaz. Aynı madde köşeli parantezle kaynak gösterilirse (`[Madde 22]`) metni modele verilmediği için geçersizdir.
+Ajanın yaptığı ve düzeltilen hatalar:
 
-Eşik seçimi: 3.5'te kapsam dışı red %100'e çıkıyor ama geçerli soruların %3'ü reddediliyor. Geçerli bir soruyu
-reddetmek öğrenciden kuralı saklamak demek; eşiği geçen kapsam dışı sorular için ise modelin "bulamadım" kuralı ikinci
-bir filtre. Bu yüzden 3.0 seçildi. Yukarıdaki LLM ölçümü bu ikinci filtrenin çalıştığını gösteriyor: eşiği geçen iki kapsam
-dışı soru da reddedildi. Soru seti eşik ve eş anlam sözlüğü ayarında kullanıldığı için sonuçlar iyimserdir;
-gerçek kullanım sorularıyla yeni bir set eklenmesi önerilir.
+- **Sürüm denetimi:** iki görevlinin birbirini ezmesini önleyen kontrol zaman damgasına dayanıyordu. Windows'ta iki yazma
+  aynı ana düşünce eski sürüm kabul ediliyordu. Ara sıra düşen bir test bunu gösterdi; artık her yazma sürümü ilerletir.
+- **Atıf kontrolü:** maddenin kendi içindeki "Madde 22 uygulanır" göndermesini uydurma atıf sayıyordu; LLM ölçümünde
+  fark edildi.
+- **Tema:** iki yazı tipini tek adreste isteyen ayar temanın tamamını sessizce kapattı; ekran görüntüsünde görüldü.
 
-## Supabase'e geçiş
+Elle yazılan test: _takım dolduracak; yoksa "yok" yazılacak._
 
-1. supabase.com'da proje açın → **Project Settings → Database → Connection string → Transaction pooler** (port 6543).
-2. `.env` (veya Streamlit secrets) içine `DATABASE_URL=...?sslmode=require` yazın.
-3. Tablo ilk bağlantıda otomatik oluşur; isterseniz `sql/supabase_schema.sql` dosyasını SQL Editor'da çalıştırın.
+## Yol haritası ve bilinen eksikler
 
-Tabloda **RLS açık ve politika yok**: Supabase'in anon/REST anahtarıyla talepler okunamaz. Uygulama sunucu tarafında
-doğrudan Postgres bağlantısıyla çalışır. Şema değişirse dosyayı yeniden üretin:
+1. Yönetmelik örnek metindir; yurdun gerçek yönetmeliğiyle değiştirilip soru seti yenilenmeli.
+2. Görevliler tek şifre paylaşır; kimin onayladığı bilinmez. Kişisel giriş eklenmeli.
+3. Bir mesajda birden çok sorun varsa yalnızca en acili sınıflanır.
 
-```bash
-uv run python -c "import textwrap;from yurtdesk.depo import ddl_postgres;print(textwrap.dedent(ddl_postgres()).strip().replace('{t}','talepler')+';')"
-```
+## Lisans
 
-## Deploy
-
-**Streamlit Community Cloud** (ücretsiz): depoyu GitHub'a gönderin → share.streamlit.io → *New app* → `app.py`.
-*Settings → Secrets* alanına `.streamlit/secrets.toml.example` içeriğini kendi değerlerinizle yapıştırın.
-Bulutta SQLite dosyası yeniden başlatmada silinir; **kalıcılık için `DATABASE_URL` (Supabase) zorunludur.**
-
-**Docker:**
-
-```bash
-docker build -t yurtdesk .
-docker run -p 8501:8501 --env-file .env -v yurtdesk-veri:/app/veri yurtdesk
-```
-
-**CI:** `.github/workflows/ci.yml` her push'ta lint, testler (SQLite + Postgres servisi) ve ağsız eval çalıştırır.
-
-## Güvenlik önlemleri
-
-- **Prompt injection:** öğrenci metni `<talep>`/`<soru>` etiketleri içinde **veri** olarak verilir; `<`/`>` kaçışıyla
-  etiketten çıkılamaz. Öncelik öğrencinin "acil" demesine göre değil, tanımlı kurallara göre belirlenir.
-- Model çıktısı şemadan geçmeden kaydedilmez; girdi en fazla 1000 (ticket) / 500 (soru) karakter.
-- RAG: eşiğin altındaki sorular modele gitmez; cevaptaki `[Madde N]` atıfları getirilen maddelerle karşılaştırılır,
-  uydurma veya atıfsız cevapta kullanıcı uyarılır.
-- Görevli şifresi sabit zamanlı karşılaştırılır ve **en az 12 karakter** olmalıdır (değilse panel açılmaz).
-  Kaba kuvvet koruması (uyutma yok, tüm sınırlar atomik; karar şifre kontrolünden önce alınır):
-  - **Tekil, bilinen IP:** 5 dk'da en fazla 5 deneme; başarılı giriş sayacı sıfırlar.
-  - **Kovalar:** IP bilinmiyorsa veya sayaç tablosu aktif kayıtlarla doluysa deneme anonim kovadan; IP'si bilinen
-    istemci küresel eşik (5 dk'da 200) aşıldığında **ayrı** bir kovadan geçer. Her kova 4 sn'de 1 deneme verir,
-    ikisi birlikte **2 sn'de en fazla 1 deneme**; paralel istekler bunu aşamaz. Anonim trafik bilinen istemcilerin kovasını tüketemez; IP sınırına takılan
-    denemeler küresel sayaca girmez.
-  - IPv6 /56 olarak gruplanır (bilinçli karar: adres değiştirerek sayaç sıfırlamayı engeller; bedeli, aynı /56'yı
-    paylaşan birinin o bloktaki görevliyi 5 dk engelleyebilmesi). Penceresi dolmamış sayaçlar bellekten atılmaz.
-  - Vekil sunucu (proxy) arkasında gerçek IP için `GUVENILIR_PROXY_SAYISI` ayarlayın; yoksa `X-Forwarded-For`
-    sahtelenebileceği için yok sayılır ve herkes ortak kovaya düşer.
-
-  **Kaçınılmaz ödünleşim:** kimliği belirlenemeyen istemcileri sınırlamak ile görevlinin her an girebilmesini garanti
-  etmek, ikinci bir doğrulama adımı olmadan birlikte sağlanamaz. Süren bir saldırıda görevli "sistem yoğun" yanıtı
-  alabilir; aynı NAT arkasındaki bir saldırgan o IP'yi 5 dakika engelleyebilir. Uygulama herkese açık yayınlanacaksa
-  görevli girişini paylaşılan şifre yerine kimlik sağlayıcıyla (SSO/OAuth) veya ikinci faktörle korumak önerilir.
-- Maliyet: oturum başı hız sınırı + **süreç genelinde dakikalık/günlük LLM bütçesi** (`LLM_DAKIKA_LIMIT`,
-  `LLM_GUNLUK_LIMIT`). Bütçe her **gerçek API çağrısı** için (yeniden denemeler dahil) atomik olarak düşülür.
-  Bütçe dolunca öğrenci reddedilmez, kural tabanlı moda düşülür.
-- CSV dışa aktarımında formül enjeksiyonu (`=`, `+`, `-`, `@` ile başlayan hücreler) etkisizleştirilir.
-- Anahtarlar yalnızca `.env` / Streamlit secrets'ta; ikisi de `.gitignore`'da.
-
-## Bilinen sınırlar
-
-- Mesajda birden fazla sorun varsa yalnızca en yüksek öncelikli olan kategoriye alınır, diğeri özette geçer.
-- Öğrenci kimlik doğrulaması yok; öğrenci yalnızca kendi oturumunda gönderdiği taleplerin durumunu görür.
-- Süreç genelindeki sınırlar tek sunucu içindir; birden çok kopya çalışıyorsa sayaçlar paylaşılmaz.
-- `belgeler/ornek_yonetmelik.md` **örnek** bir metindir; gerçek kullanımda yurdun yürürlükteki yönetmeliğiyle
-  değiştirilmelidir. Birden çok belge yüklenirse aynı madde numaraları karışabilir.
-- Docker imajı bu ortamda derlenmedi (Docker kurulu değildi).
+[MIT](LICENSE)
