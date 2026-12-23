@@ -25,7 +25,8 @@ jobs:
         run: uv run pytest -q
         env:
           TEST_DATABASE_URL: postgresql://postgres:ci-yalnizca-test@localhost:5432/postgres
-      - name: Ağsız eval
+      - name: Ağsız eval (metrik düşerse CI kırılır)
         run: |
-          uv run python -m yurtdesk.eval ticket --yontem kural
-          uv run python -m yurtdesk.eval rag
+          uv run python -m yurtdesk.eval ticket --yontem kural --kapi hepsi=0.73 --kapi acil_duyarlilik=0.70 --kapi acil_kesinlik=1.0
+          uv run python -m yurtdesk.eval rag --kapi hit_at_1=0.93 --kapi hit_at_3=1.0 --kapi kapsam_disi_red=0.75
+          uv run python -m yurtdesk.eval maliyet

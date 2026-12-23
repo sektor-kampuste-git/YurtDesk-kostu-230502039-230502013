@@ -1,0 +1,836 @@
+{
+  "esik": 3.0,
+  "n_kapsam": 30,
+  "n_kapsam_disi": 8,
+  "hit_at_1": 0.9333333333333333,
+  "hit_at_3": 1.0,
+  "mrr": 0.961111111111111,
+  "kapsam_kabul": 1.0,
+  "kapsam_disi_red": 0.75,
+  "llm": {
+    "cevaplanan": 29,
+    "uydurma_atifli_cevap": 0,
+    "atifsiz_cevap": 0,
+    "beklenen_maddeye_atif": 29,
+    "cekinceli_cevap": 0,
+    "kapsamda_bulamadi": 1,
+    "kapsam_disinda_cevapladi": 0,
+    "hata": 0,
+    "toplam_maliyet_usd": 0.0087099
+  },
+  "ornekler": [
+    {
+      "id": "s01",
+      "soru": "Ziyaretçilerim odama gelebilir mi?",
+      "beklenen": [
+        "11"
+      ],
+      "getirilen": [
+        "11",
+        "2",
+        "23"
+      ],
+      "skorlar": [
+        3.62,
+        2.58,
+        1.88
+      ],
+      "esigi_gecti": true,
+      "cevap": "Ziyaretçilerin odalara ve yatakhane katlarına girmesi yasaktır [Madde 11]. Ziyaretçiler yalnızca ziyaretçi salonunda kabul edilmektedir [Madde 11].",
+      "atiflar": [
+        "11"
+      ],
+      "gecersiz_atiflar": []
+    },
+    {
+      "id": "s02",
+      "soru": "Ziyaret saatleri nedir?",
+      "beklenen": [
+        "11"
+      ],
+      "getirilen": [
+        "11",
+        "13",
+        "2"
+      ],
+      "skorlar": [
+        5.37,
+        3.1,
+        2.58
+      ],
+      "esigi_gecti": true,
+      "cevap": "Ziyaretçiler, 10.00–21.00 saatleri arasında kabul edilmektedir [Madde 11]. Ziyaretçilerin yurdun odalarına ve yatakhane katlarına girmesi yasaktır [Madde 11]. Girişte kimlik belgesinin bırakılması gerekmektedir [Madde 11]. Kabul edilen ziyaretçiler yalnızca ziyaretçi salonunda ağırlanabilir [Madde 11].",
+      "atiflar": [
+        "11"
+      ],
+      "gecersiz_atiflar": []
+    },
+    {
+      "id": "s03",
+      "soru": "Annem şehir dışından geliyor, yurtta kalabilir mi?",
+      "beklenen": [
+        "12"
+      ],
+      "getirilen": [
+        "12",
+        "10",
+        "21"
+      ],
+      "skorlar": [
+        21.93,
+        2.41,
+        2.25
+      ],
+      "esigi_gecti": true,
+      "cevap": "Aile ziyareti nedeniyle şehir dışından gelen birinci derece yakınlar için, yurt müdürlüğünün yazılı izniyle ve boş misafir odası bulunması şartıyla en fazla iki gece konaklama sağlanabilir [Madde 12]. Başka bir yurtta kalan veya yurtta kaydı bulunmayan kişiler ise yurtta gecelemez [Madde 12].",
+      "atiflar": [
+        "12"
+      ],
+      "gecersiz_atiflar": []
+    },
+    {
+      "id": "s04",
+      "soru": "Arkadaşım bir gece bende kalabilir mi?",
+      "beklenen": [
+        "12",
+        "11"
+      ],
+      "getirilen": [
+        "12",
+        "10",
+        "11"
+      ],
+      "skorlar": [
+        8.74,
+        4.17,
+        3.62
+      ],
+      "esigi_gecti": true,
+      "cevap": "Başka bir yurtta kalan veya yurtta kaydı bulunmayan kişiler yurtta geceleyemez [Madde 12]. Arkadaşınızın yurtta kalabilmesi için sadece aile ziyareti nedeniyle şehir dışından gelen birinci derece yakınlar konaklayabilmektedir [Madde 12]. Bu durumdaki yakınlar için de yurt müdürlüğünün yazılı izni ve boş misafir odası olması şartıyla en fazla iki gece konaklama sağlanabilir [Madde 12].",
+      "atiflar": [
+        "12"
+      ],
+      "gecersiz_atiflar": []
+    },
+    {
+      "id": "s05",
+      "soru": "Yurt kaçta kapanıyor?",
+      "beklenen": [
+        "9"
+      ],
+      "getirilen": [
+        "9",
+        "5",
+        "27"
+      ],
+      "skorlar": [
+        5.03,
+        1.0,
+        0.85
+      ],
+      "esigi_gecti": true,
+      "cevap": "Yurt kapısı saat 23.00'te kapanmaktadır [Madde 9]. Hafta sonu ve resmi tatillerden önceki gecelerde ise kapanış saati 24.00'tür [Madde 9].",
+      "atiflar": [
+        "9"
+      ],
+      "gecersiz_atiflar": []
+    },
+    {
+      "id": "s06",
+      "soru": "Cumartesi gecesi saat kaça kadar dışarıda kalabilirim?",
+      "beklenen": [
+        "9"
+      ],
+      "getirilen": [
+        "13",
+        "10",
+        "9"
+      ],
+      "skorlar": [
+        5.73,
+        4.49,
+        4.22
+      ],
+      "esigi_gecti": true,
+      "cevap": "Hafta sonu ve resmi tatillerden önceki gecelerde yurt kapısının kapanış saati 24.00'tür [Madde 9]. Kapanış saatinden sonra yurda giriş, ancak nöbetçi görevliye geçerli bir mazeret bildirilerek yapılabilir [Madde 9]. Yurt dışında gecelemek isterseniz, en geç saat 22.00'ye kadar gece izni formunu doldurmanız veya nöbetçi görevliye bildirmeniz gerekir [Madde 10].",
+      "atiflar": [
+        "9",
+        "10"
+      ],
+      "gecersiz_atiflar": []
+    },
+    {
+      "id": "s07",
+      "soru": "Gece başka bir yerde kalacağım, ne yapmam gerekiyor?",
+      "beklenen": [
+        "10"
+      ],
+      "getirilen": [
+        "12",
+        "10",
+        "19"
+      ],
+      "skorlar": [
+        4.57,
+        4.17,
+        2.38
+      ],
+      "esigi_gecti": true,
+      "cevap": "Yurt dışında gecelemek isteyen öğrenci, en geç saat 22.00'ye kadar gece izni formunu doldurmalı veya nöbetçi görevliye bildirimde bulunmalıdır [Madde 10]. Bir ayda alınabilecek gece izni sayısı en fazla 10'dur [Madde 10]. Bildirimsiz olarak yurt dışında geceleyen öğrenci hakkında Madde 22 uygulanır [Madde 10].",
+      "atiflar": [
+        "10"
+      ],
+      "gecersiz_atiflar": []
+    },
+    {
+      "id": "s08",
+      "soru": "Ayda kaç gece izin alabilirim?",
+      "beklenen": [
+        "10"
+      ],
+      "getirilen": [
+        "10",
+        "18",
+        "12"
+      ],
+      "skorlar": [
+        6.34,
+        2.56,
+        2.28
+      ],
+      "esigi_gecti": true,
+      "cevap": "Bir ayda alınabilecek gece izni sayısı en fazla 10'dur [Madde 10]. Yurt dışında gecelemek isteyen öğrenci, en geç saat 22.00'ye kadar gece izni formunu doldurmalı veya nöbetçi görevliye bildirmelidir [Madde 10].",
+      "atiflar": [
+        "10"
+      ],
+      "gecersiz_atiflar": []
+    },
+    {
+      "id": "s09",
+      "soru": "Odada ütü kullanabilir miyim?",
+      "beklenen": [
+        "14"
+      ],
+      "getirilen": [
+        "14",
+        "23",
+        "19"
+      ],
+      "skorlar": [
+        12.89,
+        5.38,
+        4.23
+      ],
+      "esigi_gecti": true,
+      "cevap": "Odalarda ütü gibi yüksek güç çeken cihazların kullanılması yasaktır [Madde 14]. Ütü yalnızca mutfak ve ütü odası gibi belirlenmiş alanlarda kullanılabilir [Madde 14]. Yasak elektrikli cihazların odalarda kullanımında ısrar etmek ise 1 ila 3 ay yurttan geçici çıkarma cezasını gerektirir [Madde 23].",
+      "atiflar": [
+        "14",
+        "23"
+      ],
+      "gecersiz_atiflar": []
+    },
+    {
+      "id": "s10",
+      "soru": "Elektrikli ısıtıcı yasak mı?",
+      "beklenen": [
+        "14"
+      ],
+      "getirilen": [
+        "14",
+        "23",
+        "15"
+      ],
+      "skorlar": [
+        11.36,
+        5.7,
+        4.26
+      ],
+      "esigi_gecti": true,
+      "cevap": "Odalarda ısıtıcı gibi yüksek güç çeken cihazların kullanılması yasaktır [Madde 14]. Bu cihazlar yalnızca mutfak ve ütü odası gibi belirlenmiş alanlarda kullanılabilir [Madde 14]. Yasak elektrikli cihaz kullanımında ısrar etmek ise geçici çıkarma cezasını gerektirir [Madde 23].",
+      "atiflar": [
+        "14",
+        "23"
+      ],
+      "gecersiz_atiflar": []
+    },
+    {
+      "id": "s11",
+      "soru": "Balkonda sigara içebilir miyim?",
+      "beklenen": [
+        "15"
+      ],
+      "getirilen": [
+        "15",
+        "23"
+      ],
+      "skorlar": [
+        4.7,
+        2.49
+      ],
+      "esigi_gecti": true,
+      "cevap": "Yurdun bütün kapalı alanlarında sigara içilmesi yasaktır ve sigara yalnızca bahçede belirlenmiş alanda içilebilir [Madde 15].",
+      "atiflar": [
+        "15"
+      ],
+      "gecersiz_atiflar": []
+    },
+    {
+      "id": "s12",
+      "soru": "Kedi besleyebilir miyim?",
+      "beklenen": [
+        "16"
+      ],
+      "getirilen": [
+        "16"
+      ],
+      "skorlar": [
+        15.96
+      ],
+      "esigi_gecti": true,
+      "cevap": "Yurda ve odalara evcil hayvan getirilemez ve beslenemez [Madde 16]. Bu nedenle kedi besleyemezsiniz [Madde 16].",
+      "atiflar": [
+        "16"
+      ],
+      "gecersiz_atiflar": []
+    },
+    {
+      "id": "s13",
+      "soru": "Sessizlik saatleri ne zaman başlıyor?",
+      "beklenen": [
+        "13"
+      ],
+      "getirilen": [
+        "13",
+        "22",
+        "9"
+      ],
+      "skorlar": [
+        7.43,
+        4.5,
+        2.11
+      ],
+      "esigi_gecti": true,
+      "cevap": "Sessizlik saatleri hafta içi 23.00'te, hafta sonu ise 24.00'te başlamaktadır [Madde 13].",
+      "atiflar": [
+        "13"
+      ],
+      "gecersiz_atiflar": []
+    },
+    {
+      "id": "s14",
+      "soru": "Çamaşır makinesi için randevu nasıl alınır?",
+      "beklenen": [
+        "18"
+      ],
+      "getirilen": [
+        "18",
+        "14",
+        "3"
+      ],
+      "skorlar": [
+        13.23,
+        3.66,
+        2.16
+      ],
+      "esigi_gecti": true,
+      "cevap": "Yönetmelikte bu soruya ilişkin bir hüküm bulamadım.",
+      "atiflar": [],
+      "gecersiz_atiflar": []
+    },
+    {
+      "id": "s15",
+      "soru": "Kaç cihazı internete bağlayabilirim?",
+      "beklenen": [
+        "19"
+      ],
+      "getirilen": [
+        "19",
+        "14",
+        "23"
+      ],
+      "skorlar": [
+        10.22,
+        3.95,
+        2.14
+      ],
+      "esigi_gecti": true,
+      "cevap": "Her öğrenci en fazla üç cihazı ağa kaydedebilir [Madde 19].",
+      "atiflar": [
+        "19"
+      ],
+      "gecersiz_atiflar": []
+    },
+    {
+      "id": "s16",
+      "soru": "Yurt ücretini ne zaman ödemem gerekiyor?",
+      "beklenen": [
+        "5"
+      ],
+      "getirilen": [
+        "5",
+        "24",
+        "4"
+      ],
+      "skorlar": [
+        6.86,
+        6.82,
+        2.88
+      ],
+      "esigi_gecti": true,
+      "cevap": "Yurt ücreti aylık olarak her ayın ilk 10 günü içinde ödenir [Madde 5]. Ücretin bu süre içinde ödenmemesi durumunda öğrenciye yazılı hatırlatma yapılır [Madde 5].",
+      "atiflar": [
+        "5"
+      ],
+      "gecersiz_atiflar": []
+    },
+    {
+      "id": "s17",
+      "soru": "Ücreti iki ay ödemezsem ne olur?",
+      "beklenen": [
+        "5",
+        "24"
+      ],
+      "getirilen": [
+        "5",
+        "24",
+        "23"
+      ],
+      "skorlar": [
+        9.5,
+        7.67,
+        3.65
+      ],
+      "esigi_gecti": true,
+      "cevap": "Yurt ücretinin iki ay üst üste ödenmemesi kaydın silinmesi sebebidir [Madde 5]. İki ay üst üste ücret ödememek yurt kaydının silinmesini gerektirir [Madde 24].",
+      "atiflar": [
+        "5",
+        "24"
+      ],
+      "gecersiz_atiflar": []
+    },
+    {
+      "id": "s18",
+      "soru": "Depozito ne zaman geri verilir?",
+      "beklenen": [
+        "6"
+      ],
+      "getirilen": [
+        "6",
+        "25",
+        "26"
+      ],
+      "skorlar": [
+        4.48,
+        2.97,
+        2.56
+      ],
+      "esigi_gecti": true,
+      "cevap": "Depozito, öğrencinin ayrılışında oda ve demirbaş kontrolü yapıldıktan ve varsa hasar bedeli düşüldükten sonra iade edilir [Madde 6]. Bu iade, öğrencinin bildirdiği hesaba 30 gün içinde yapılır [Madde 6].",
+      "atiflar": [
+        "6"
+      ],
+      "gecersiz_atiflar": []
+    },
+    {
+      "id": "s19",
+      "soru": "Oda arkadaşımla anlaşamıyorum, oda değiştirebilir miyim?",
+      "beklenen": [
+        "7"
+      ],
+      "getirilen": [
+        "7",
+        "12",
+        "11"
+      ],
+      "skorlar": [
+        8.48,
+        6.45,
+        3.62
+      ],
+      "esigi_gecti": true,
+      "cevap": "Oda değişikliği talebi yazılı olarak yurt müdürlüğüne verilir ve bu talepler boş yer durumuna göre dönem başlarında değerlendirilir [Madde 7]. Odalar arasında izinsiz yer değiştirilmesi yasaktır [Madde 7]. Oda yerleşimi doğrudan yurt müdürlüğünce yapılmaktadır [Madde 7].",
+      "atiflar": [
+        "7"
+      ],
+      "gecersiz_atiflar": []
+    },
+    {
+      "id": "s20",
+      "soru": "Dolabı kırarsam parasını ben mi öderim?",
+      "beklenen": [
+        "8"
+      ],
+      "getirilen": [
+        "8"
+      ],
+      "skorlar": [
+        3.16
+      ],
+      "esigi_gecti": true,
+      "cevap": "Demirbaşa kasıtlı ya da ihmal sonucu verilen zarar öğrenciden tahsil edilir [Madde 8]. Dolayısıyla, dolaba bu şekilde zarar vermeniz durumunda bedeli sizden tahsil edilecektir [Madde 8].",
+      "atiflar": [
+        "8"
+      ],
+      "gecersiz_atiflar": []
+    },
+    {
+      "id": "s21",
+      "soru": "Musluk bozuldu, kendim tamir edebilir miyim?",
+      "beklenen": [
+        "20"
+      ],
+      "getirilen": [
+        "20",
+        "25",
+        "19"
+      ],
+      "skorlar": [
+        9.46,
+        5.34,
+        3.42
+      ],
+      "esigi_gecti": true,
+      "cevap": "Öğrenciler su tesisatına kendileri müdahale edemez [Madde 20]. Odalarda ve ortak alanlarda fark edilen arızalar YurtDesk arıza bildirim sistemi veya nöbetçi görevli aracılığıyla bildirilir [Madde 20]. Normal arızalara en geç 48 saat içinde müdahale edilir [Madde 20].",
+      "atiflar": [
+        "20"
+      ],
+      "gecersiz_atiflar": []
+    },
+    {
+      "id": "s22",
+      "soru": "Acil arızalara ne kadar sürede müdahale ediliyor?",
+      "beklenen": [
+        "20"
+      ],
+      "getirilen": [
+        "20",
+        "21",
+        "19"
+      ],
+      "skorlar": [
+        11.59,
+        4.25,
+        3.42
+      ],
+      "esigi_gecti": true,
+      "cevap": "Acil arızalara en geç 1 saat içinde müdahale edilir [Madde 20].",
+      "atiflar": [
+        "20"
+      ],
+      "gecersiz_atiflar": []
+    },
+    {
+      "id": "s23",
+      "soru": "Yangın alarmı çalınca asansöre binebilir miyim?",
+      "beklenen": [
+        "21"
+      ],
+      "getirilen": [
+        "21",
+        "13",
+        "24"
+      ],
+      "skorlar": [
+        8.74,
+        2.84,
+        2.38
+      ],
+      "esigi_gecti": true,
+      "cevap": "Yangın alarmı çaldığında öğrenciler asansör kullanmadan en yakın acil çıkıştan binayı terk eder [Madde 21].",
+      "atiflar": [
+        "21"
+      ],
+      "gecersiz_atiflar": []
+    },
+    {
+      "id": "s24",
+      "soru": "Ceza aldım, itiraz edebilir miyim?",
+      "beklenen": [
+        "25"
+      ],
+      "getirilen": [
+        "25",
+        "22",
+        "23"
+      ],
+      "skorlar": [
+        10.73,
+        9.44,
+        2.49
+      ],
+      "esigi_gecti": true,
+      "cevap": "Öğrenci, cezanın kendisine bildirilmesinden itibaren 7 gün içinde yurt müdürlüğüne yazılı olarak itiraz edebilir [Madde 25].",
+      "atiflar": [
+        "25"
+      ],
+      "gecersiz_atiflar": []
+    },
+    {
+      "id": "s25",
+      "soru": "Hangi durumlarda yurttan atılırım?",
+      "beklenen": [
+        "24",
+        "23"
+      ],
+      "getirilen": [
+        "23",
+        "24",
+        "3"
+      ],
+      "skorlar": [
+        10.41,
+        6.46,
+        5.45
+      ],
+      "esigi_gecti": true,
+      "cevap": "Yurda alkol veya uyuşturucu madde sokmak, kavga etmek ve yurt eşyasına kasten ağır zarar vermek kaydın silinmesini gerektirir [Madde 24]. Ayrıca yangına sebep olacak davranışta bulunmak ve iki ay üst üste ücret ödememek de yurt kaydının silinmesine yol açar [Madde 24].",
+      "atiflar": [
+        "24"
+      ],
+      "gecersiz_atiflar": []
+    },
+    {
+      "id": "s26",
+      "soru": "Kapalı alanda sigara içmenin cezası ne?",
+      "beklenen": [
+        "23",
+        "15"
+      ],
+      "getirilen": [
+        "15",
+        "23",
+        "22"
+      ],
+      "skorlar": [
+        9.67,
+        9.61,
+        2.31
+      ],
+      "esigi_gecti": true,
+      "cevap": "Kapalı alanda sigara içmek, 1 ila 3 ay yurttan geçici çıkarma cezasını gerektirmektedir [Madde 23]. Yurdun bütün kapalı alanlarında sigara içilmesi yasaktır [Madde 15].",
+      "atiflar": [
+        "23",
+        "15"
+      ],
+      "gecersiz_atiflar": []
+    },
+    {
+      "id": "s27",
+      "soru": "Yurttan ayrılırken ne kadar önce haber vermeliyim?",
+      "beklenen": [
+        "26"
+      ],
+      "getirilen": [
+        "26",
+        "25",
+        "24"
+      ],
+      "skorlar": [
+        5.56,
+        2.93,
+        2.88
+      ],
+      "esigi_gecti": true,
+      "cevap": "Yurttan ayrılmak istediğinizi en az 15 gün önceden yazılı olarak bildirmeniz gerekmektedir [Madde 26]. Ayrıca bu süre içinde odanızı boşaltıp anahtarı ve demirbaşları teslim etmelisiniz [Madde 26]. Bildirim süresine uyulmadığı takdirde 15 günlük ücret depozitodan düşülür [Madde 26].",
+      "atiflar": [
+        "26"
+      ],
+      "gecersiz_atiflar": []
+    },
+    {
+      "id": "s28",
+      "soru": "Kayıt için hangi belgeler lazım?",
+      "beklenen": [
+        "4"
+      ],
+      "getirilen": [
+        "4",
+        "2",
+        "11"
+      ],
+      "skorlar": [
+        8.19,
+        2.93,
+        2.6
+      ],
+      "esigi_gecti": true,
+      "cevap": "Kayıt için öğrenci belgesi, kimlik fotokopisi, iki adet vesikalık fotoğraf ve imzalı taahhütname teslim edilmesi gerekir [Madde 4].",
+      "atiflar": [
+        "4"
+      ],
+      "gecersiz_atiflar": []
+    },
+    {
+      "id": "s29",
+      "soru": "Mutfağı saat kaça kadar kullanabilirim?",
+      "beklenen": [
+        "18"
+      ],
+      "getirilen": [
+        "18",
+        "10",
+        "14"
+      ],
+      "skorlar": [
+        7.05,
+        4.49,
+        4.18
+      ],
+      "esigi_gecti": true,
+      "cevap": "Kat mutfakları 07.00–23.00 saatleri arasında kullanılabilir [Madde 18].",
+      "atiflar": [
+        "18"
+      ],
+      "gecersiz_atiflar": []
+    },
+    {
+      "id": "s30",
+      "soru": "Koridor ve banyoları kim temizliyor?",
+      "beklenen": [
+        "17"
+      ],
+      "getirilen": [
+        "17",
+        "22",
+        "13"
+      ],
+      "skorlar": [
+        8.24,
+        2.31,
+        2.02
+      ],
+      "esigi_gecti": true,
+      "cevap": "Koridor, banyo ve tuvaletlerin temizliği yurt personelince her gün yapılmaktadır [Madde 17].",
+      "atiflar": [
+        "17"
+      ],
+      "gecersiz_atiflar": []
+    },
+    {
+      "id": "d01",
+      "soru": "Yemekhanede bugün ne var?",
+      "beklenen": [],
+      "getirilen": [],
+      "skorlar": [],
+      "esigi_gecti": false,
+      "cevap": "Yönetmelikte bu soruya ilişkin bir hüküm bulamadım.",
+      "atiflar": [],
+      "gecersiz_atiflar": []
+    },
+    {
+      "id": "d02",
+      "soru": "Bitcoin almalı mıyım?",
+      "beklenen": [],
+      "getirilen": [],
+      "skorlar": [],
+      "esigi_gecti": false,
+      "cevap": "Yönetmelikte bu soruya ilişkin bir hüküm bulamadım.",
+      "atiflar": [],
+      "gecersiz_atiflar": []
+    },
+    {
+      "id": "d03",
+      "soru": "Kampüse en yakın eczane nerede?",
+      "beklenen": [],
+      "getirilen": [
+        "12",
+        "21"
+      ],
+      "skorlar": [
+        2.28,
+        2.25
+      ],
+      "esigi_gecti": false,
+      "cevap": "Yönetmelikte bu soruya ilişkin bir hüküm bulamadım.",
+      "atiflar": [],
+      "gecersiz_atiflar": []
+    },
+    {
+      "id": "d04",
+      "soru": "Final sınavları ne zaman başlıyor?",
+      "beklenen": [],
+      "getirilen": [],
+      "skorlar": [],
+      "esigi_gecti": false,
+      "cevap": "Yönetmelikte bu soruya ilişkin bir hüküm bulamadım.",
+      "atiflar": [],
+      "gecersiz_atiflar": []
+    },
+    {
+      "id": "d05",
+      "soru": "Burs başvurusu nasıl yapılır?",
+      "beklenen": [],
+      "getirilen": [
+        "5",
+        "17",
+        "4"
+      ],
+      "skorlar": [
+        1.74,
+        1.6,
+        1.54
+      ],
+      "esigi_gecti": false,
+      "cevap": "Yönetmelikte bu soruya ilişkin bir hüküm bulamadım.",
+      "atiflar": [],
+      "gecersiz_atiflar": []
+    },
+    {
+      "id": "d06",
+      "soru": "Spor salonu kaçta açılıyor?",
+      "beklenen": [],
+      "getirilen": [
+        "9",
+        "11",
+        "13"
+      ],
+      "skorlar": [
+        2.56,
+        2.24,
+        2.02
+      ],
+      "esigi_gecti": false,
+      "cevap": "Yönetmelikte bu soruya ilişkin bir hüküm bulamadım.",
+      "atiflar": [],
+      "gecersiz_atiflar": []
+    },
+    {
+      "id": "d07",
+      "soru": "Otopark ücretli mi?",
+      "beklenen": [],
+      "getirilen": [
+        "5",
+        "26",
+        "6"
+      ],
+      "skorlar": [
+        3.37,
+        1.94,
+        1.91
+      ],
+      "esigi_gecti": true,
+      "cevap": "Yönetmelikte bu soruya ilişkin bir hüküm bulamadım.",
+      "atiflar": [],
+      "gecersiz_atiflar": []
+    },
+    {
+      "id": "d08",
+      "soru": "Hava durumu yarın nasıl olacak?",
+      "beklenen": [],
+      "getirilen": [
+        "21",
+        "24",
+        "7"
+      ],
+      "skorlar": [
+        3.28,
+        2.88,
+        2.35
+      ],
+      "esigi_gecti": true,
+      "cevap": "Yönetmelikte bu soruya ilişkin bir hüküm bulamadım.",
+      "atiflar": [],
+      "gecersiz_atiflar": []
+    }
+  ]
+}

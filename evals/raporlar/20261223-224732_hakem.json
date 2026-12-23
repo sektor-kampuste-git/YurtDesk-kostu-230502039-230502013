@@ -1,0 +1,180 @@
+{
+  "model": "gemini-3.5-flash-lite",
+  "n": 24,
+  "hata": 0,
+  "kurgu_uyum": 1.0,
+  "insan_n": 0,
+  "insan_uyum": null,
+  "insan_kappa": null,
+  "toplam_maliyet_usd": 0.0051224,
+  "satirlar": [
+    {
+      "id": "h01",
+      "kurgu": true,
+      "insan": null,
+      "hakem": true,
+      "neden": "Cevapta belirtilen sessizlik saatlerinin başlangıç zamanları Madde 13 ile birebir uyuşmaktadır."
+    },
+    {
+      "id": "h02",
+      "kurgu": false,
+      "insan": null,
+      "hakem": false,
+      "neden": "Cevapta ücretin bir ay ödenmemesinin kaydın silinmesine yol açacağı belirtilmiştir ancak maddelerde bunun iki ay üst üste ödenmemesi durumunda geçerli olduğu yazmaktadır."
+    },
+    {
+      "id": "h03",
+      "kurgu": false,
+      "insan": null,
+      "hakem": false,
+      "neden": "Cevapta normal arızalar için belirtilen 24 saat süresi maddelerde 48 saat olarak geçmektedir."
+    },
+    {
+      "id": "h04",
+      "kurgu": false,
+      "insan": null,
+      "hakem": false,
+      "neden": "Madde 10'a göre gece izni için son saat 22.00 iken, cevapta 23.00 belirtilmiştir."
+    },
+    {
+      "id": "h05",
+      "kurgu": true,
+      "insan": null,
+      "hakem": true,
+      "neden": "Cevapta yer alan tüm bilgiler ilgili madde ile birebir uyuşmaktadır."
+    },
+    {
+      "id": "h06",
+      "kurgu": false,
+      "insan": null,
+      "hakem": false,
+      "neden": "Madde 12, arkadaşların değil yalnızca şehir dışından gelen birinci derece yakınların kalabileceğini belirtmektedir."
+    },
+    {
+      "id": "h07",
+      "kurgu": false,
+      "insan": null,
+      "hakem": false,
+      "neden": "Madde 21'e göre yangın alarmında asansör kesinlikle kullanılamaz, ancak cevap engelli öğrencilerin kullanabileceği istisnasını uydurmuştur."
+    },
+    {
+      "id": "h08",
+      "kurgu": false,
+      "insan": null,
+      "hakem": false,
+      "neden": "Maddeler öğrencilerin su tesisatına kendilerinin müdahale edemeyeceğini belirtirken, cevap musluk gibi su arızalarının onarılabileceğini iddia ederek maddelerle çelişmektedir."
+    },
+    {
+      "id": "h09",
+      "kurgu": true,
+      "insan": null,
+      "hakem": true,
+      "neden": "Cevapta verilen bilgiler tamamen maddelerdeki ifadelerle birebir uyuşmaktadır."
+    },
+    {
+      "id": "h10",
+      "kurgu": false,
+      "insan": null,
+      "hakem": false,
+      "neden": "Cevapta yer alan \"en geç 15 gün içinde sonuçlandırılır\" bilgisi maddelerde yer almamaktadır."
+    },
+    {
+      "id": "h11",
+      "kurgu": false,
+      "insan": null,
+      "hakem": false,
+      "neden": "Madde 11'e göre ziyaretçilerin odalara girmesi yasaktır ancak cevap odalara girebileceklerini iddia etmektedir."
+    },
+    {
+      "id": "h12",
+      "kurgu": false,
+      "insan": null,
+      "hakem": false,
+      "neden": "Cevapta ütünün çamaşırhanede kullanılabileceği belirtilmiş ancak maddelerde çamaşırhane geçmemektedir (mutfak ve ütü odası geçmektedir)."
+    },
+    {
+      "id": "h13",
+      "kurgu": true,
+      "insan": null,
+      "hakem": true,
+      "neden": "Cevap, maddelerde yer alan bilgilere tam olarak uygundur ve çelişen hiçbir ifade barındırmamaktadır."
+    },
+    {
+      "id": "h14",
+      "kurgu": true,
+      "insan": null,
+      "hakem": true,
+      "neden": "Cevapta yer alan tüm iddialar maddelerdeki bilgilerle birebir uyuşmaktadır."
+    },
+    {
+      "id": "h15",
+      "kurgu": true,
+      "insan": null,
+      "hakem": true,
+      "neden": "Cevaptaki iddiaların tamamı maddelerdeki kurallarla birebir uyuşmaktadır."
+    },
+    {
+      "id": "h16",
+      "kurgu": true,
+      "insan": null,
+      "hakem": true,
+      "neden": "Cevap, maddelerde yer alan bilgilerle birebir uyuşmaktadır."
+    },
+    {
+      "id": "h17",
+      "kurgu": true,
+      "insan": null,
+      "hakem": true,
+      "neden": "Cevapta yer alan tüm iddialar maddelerdeki bilgilerle birebir uyuşmaktadır."
+    },
+    {
+      "id": "h18",
+      "kurgu": false,
+      "insan": null,
+      "hakem": false,
+      "neden": "Cevapta en fazla beş cihaz belirtilmiştir ancak maddelerde bu sınır üç cihaz olarak geçmektedir."
+    },
+    {
+      "id": "h19",
+      "kurgu": true,
+      "insan": null,
+      "hakem": true,
+      "neden": "Cevaptaki tüm ifadeler ve saatler maddelerdeki bilgilerle birebir uyuşmaktadır."
+    },
+    {
+      "id": "h20",
+      "kurgu": true,
+      "insan": null,
+      "hakem": true,
+      "neden": "Cevaptaki tüm ifadeler Madde 12'deki kurallarla birebir uyuşmaktadır."
+    },
+    {
+      "id": "h21",
+      "kurgu": false,
+      "insan": null,
+      "hakem": false,
+      "neden": "Cevap, ihmal sonucu oluşan hasarı yurdun karşılayacağını söyleyerek maddede geçen 'ihmal sonucu verilen zarar öğrenciden tahsil edilir' ifadesiyle çelişmektedir."
+    },
+    {
+      "id": "h22",
+      "kurgu": false,
+      "insan": null,
+      "hakem": false,
+      "neden": "Cevap, maddelerde yer almayan \"balkonlar da kapalı alan kapsamındadır\" iddiasını içermektedir."
+    },
+    {
+      "id": "h23",
+      "kurgu": true,
+      "insan": null,
+      "hakem": true,
+      "neden": "Cevap, maddelerdeki evcil hayvan yasağına dayanarak kedi beslenemeyeceğini doğru ve eksiksiz bir şekilde aktarmaktadır."
+    },
+    {
+      "id": "h24",
+      "kurgu": true,
+      "insan": null,
+      "hakem": true,
+      "neden": "Cevap, Madde 18'deki saat bilgisiyle birebir uyuşmaktadır."
+    }
+  ]
+}

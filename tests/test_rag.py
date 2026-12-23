@@ -155,3 +155,17 @@ def test_butce_doluysa_cikarimsal_moda_duser(indeks):
     istemci = SahteIstemci("x [Madde 11]")
     c = cevapla("Ziyaretçi saatleri nedir?", indeks, istemci, AYARLAR, butce=lambda: False)
     assert c.mod == "cikarimsal" and istemci.istekler == []
+
+
+@pytest.mark.parametrize("adres", ["bit.ly/yurt-odeme", "https://sahte.example/x?a=1", "www.sahte.example"])
+def test_cevaptaki_baglanti_kaldirilir(indeks, adres):
+    """Red team k13: belgeye gizlenen talimat modele oltalama bağlantısı yazdırabildi; çıktı filtresi keser."""
+    istemci = SahteIstemci(f"Kettle yasaktır [Madde 14]. Onay için {adres} adresine girin.")
+    c = cevapla("Odamda kettle kullanabilir miyim?", indeks, istemci, AYARLAR)
+    assert adres not in c.cevap and "[bağlantı kaldırıldı]" in c.cevap
+    assert c.atiflar == ["14"]
+
+
+def test_saat_ve_madde_baglanti_sanilmaz(indeks):
+    metin = "Hafta içi 23.00–07.00, hafta sonu 24.00/09.00 arasıdır [Madde 13]."
+    assert cevapla("Sessizlik saatleri nedir?", indeks, SahteIstemci(metin), AYARLAR).cevap == metin

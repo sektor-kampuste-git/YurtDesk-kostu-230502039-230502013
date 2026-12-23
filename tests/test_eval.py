@@ -141,3 +141,24 @@ def test_aralikli_istemci_cagrilar_arasi_bekler():
     ist.chat.completions.create(model="m")  # aralık zaten geçti → beklemez
     assert uykular == [pytest.approx(3.5)]
     assert len(cagrilar) == 3
+
+
+def test_kapi_esigin_altinda_basarisiz_cikar(tmp_path):
+    ortak = ["ticket", "--yontem", "kural", "--cikti", str(tmp_path)]
+    assert main([*ortak, "--kapi", "acil_duyarlilik=0.70", "--kapi", "hepsi=0.70"]) == 0
+    assert main([*ortak, "--kapi", "acil_duyarlilik=0.99"]) == 1
+    assert main(["rag", "--cikti", str(tmp_path), "--kapi", "hit_at_3=1.0"]) == 0
+
+
+def test_gereksiz_cekince_yakalanir():
+    """23.12'de prompt değişikliği doğru cevapların sonuna 'ayrıca belirtilmemiştir' eklettirdi; sadakat bunu görmedi."""
+    from yurtdesk.eval import cekinceli_mi
+
+    assert cekinceli_mi("Yurtta evcil hayvan beslenemez [Madde 16]. Kedi yönetmelikte ayrıca belirtilmemiştir.")
+    assert cekinceli_mi("Kural budur [Madde 20]. Musluk için ayrıca bir belirtme bulunmamaktadır.")
+    assert not cekinceli_mi("Yurtta kaydı bulunmayan kişiler gecelemez [Madde 12].")
+
+
+def test_veri_seti_unicode_satir_ayraciyla_okunur(tmp_path):
+    satir = {"id": "g1", "metin": "Musluk\u2028akıyor", "kategori": "tesisat", "oncelik": "normal", "konum": {}}
+    assert ticket_verisi_yukle(_yaz(tmp_path, [satir]))[0].metin == "Musluk\u2028akıyor"

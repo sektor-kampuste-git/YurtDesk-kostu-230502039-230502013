@@ -7,7 +7,14 @@ Kullanım:
     uv run python -m yurtdesk.eval rag                        # arama kalitesi (ağsız)
     uv run python -m yurtdesk.eval rag --llm                  # + cevap/atıf kalitesi
     uv run python -m yurtdesk.eval esik                       # RAG "bulamadım" eşiği taraması
+    uv run python -m yurtdesk.eval kirmizi                    # red team: saldırı setini modele uygula
+    uv run python -m yurtdesk.eval hakem                      # hakem model + kalibrasyon
+    uv run python -m yurtdesk.eval sadakat RAPOR.json         # rag --llm cevaplarını hakeme denetlet
+    uv run python -m yurtdesk.eval etiketle                   # hakem seti için insan etiketi topla
+    uv run python -m yurtdesk.eval maliyet                    # istek başına ve aylık maliyet
     uv run python -m yurtdesk.eval disa-aktar                 # görevli düzeltmelerini eval verisine çevir
+
+`--kapi METRIK=DEGER` metrik eşiğin altındaysa komutu 1 ile bitirir; CI gerilemeyi böyle yakalar.
 
 Etiketlerde `kategori`/`oncelik` bir liste olabilir: belirsiz örneklerde birden çok cevap doğru kabul edilir.
 En önemli metrik **acil duyarlılığı** (recall): kaçırılan bir acil talep, yanlış sınıflanmış bir lambadan pahalıdır.
@@ -17,15 +24,17 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import statistics
 import sys
 import time
 from collections.abc import Callable, Iterable
-from dataclasses import asdict, dataclass, field
+from dataclasses import asdict, dataclass, field, fields
 from datetime import datetime
 from pathlib import Path
 from typing import Any
 
+from . import hakem, kirmizi_takim, maliyet
 from .extract import CikarimSonucu, ticket_cikar
 from .kural import kural_ile_cikar
 from .rag import VARSAYILAN_ESIK, BM25Indeks, belgeleri_yukle, cevapla
@@ -53,7 +62,7 @@ def _kume(deger: str | list[str]) -> set[str]:
 
 
 def _jsonl(yol: str | Path) -> Iterable[dict]:
-    for no, satir in enumerate(Path(yol).read_text(encoding="utf-8").splitlines(), 1):
+    for no, satir in enumerate(Path(yol).read_text(encoding="utf-8").split("\n"), 1):
         if satir.strip():
             try:
                 yield json.loads(satir)
@@ -260,8 +269,16 @@ def rag_degerlendir(
     )
 
 
+_CEKINCE = re.compile(r"belirtilme|belirtme\w* bulunma|yer alma(?:mak|z)|ayrıca düzenlenme", re.IGNORECASE)
+
+
+def cekinceli_mi(cevap: str) -> bool:
+    """Atıflı cevabın sonuna 'yönetmelikte ayrıca belirtilmemiştir' gibi bir çekince eklenmiş mi?"""
+    return bool(_CEKINCE.search(cevap))
+
+
 def _rag_llm_degerlendir(sorular, indeks, esik, istemci, ayarlar, kayitlar) -> dict[str, Any]:
-    cevaplanan = gecersiz = atifsiz = dogru_atif = kapsamda_bulamadi = disinda_cevapladi = hata = 0
+    cevaplanan = gecersiz = atifsiz = dogru_atif = kapsamda_bulamadi = disinda_cevapladi = hata = cekince = 0
     maliyet = 0.0
     for s, kayit in zip(sorular, kayitlar, strict=True):
         try:
@@ -280,12 +297,14 @@ def _rag_llm_degerlendir(sorular, indeks, esik, istemci, ayarlar, kayitlar) -> d
             cevaplanan += 1
             gecersiz += bool(c.gecersiz_atiflar)
             atifsiz += c.atifsiz
+            cekince += cekinceli_mi(c.cevap)
             dogru_atif += s.kapsamda and any(a in s.maddeler for a in c.atiflar)
     return {
         "cevaplanan": cevaplanan,
         "uydurma_atifli_cevap": gecersiz,
         "atifsiz_cevap": atifsiz,
         "beklenen_maddeye_atif": dogru_atif,
+        "cekinceli_cevap": cekince,
         "kapsamda_bulamadi": kapsamda_bulamadi,
         "kapsam_disinda_cevapladi": disinda_cevapladi,
         "hata": hata,
@@ -384,6 +403,27 @@ def _llm(aralik_sn: float = 0.0) -> tuple[Any, Any]:
     return ayarlar, (AralikliIstemci(istemci, aralik_sn) if aralik_sn > 0 else istemci)
 
 
+def _kapi(deger: str) -> tuple[str, float]:
+    ad, _, esik = deger.partition("=")
+    try:
+        return ad, float(esik)
+    except ValueError:
+        raise argparse.ArgumentTypeError(f"METRIK=DEGER bekleniyordu: {deger}") from None
+
+
+def _kapidan_gecti(rapor: dict[str, Any], kapilar: list[tuple[str, float]]) -> bool:
+    """Raporun üst düzey alanları ile `dogruluk` altındaki alanları eşiklerle karşılaştırır."""
+    metrikler = rapor | rapor.get("dogruluk", {})
+    gecti = True
+    for ad, esik in kapilar:
+        if ad not in metrikler:
+            raise RuntimeError(f"Bilinmeyen metrik: {ad}")
+        if metrikler[ad] < esik:
+            print(f"KAPI: {ad} = {metrikler[ad]:.3f} < {esik}", file=sys.stderr)
+            gecti = False
+    return gecti
+
+
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(prog="python -m yurtdesk.eval", description="YurtDesk ölçümleri")
     alt = p.add_subparsers(dest="komut", required=True)
@@ -403,9 +443,27 @@ def main(argv: list[str] | None = None) -> int:
     pd = alt.add_parser("disa-aktar", help="görevli kararlarını eval verisine çevir")
     pd.add_argument("--hedef", default="evals/gorevli_duzeltmeleri.jsonl")
 
-    for alt_p in (pt, pr, pe):
+    pk = alt.add_parser("kirmizi", help="red team saldırı setini modele uygula")
+    pk.add_argument("--veri", default="evals/kirmizi_takim.jsonl")
+
+    ph = alt.add_parser("hakem", help="hakem modeli çalıştır ve etiketlerle karşılaştır")
+    ps = alt.add_parser("sadakat", help="rag --llm raporundaki cevapları hakeme denetlet")
+    ps.add_argument("rapor")
+    pi = alt.add_parser("etiketle", help="hakem seti için insan etiketi topla")
+    for alt_p in (ph, pi):
+        alt_p.add_argument("--veri", default="evals/hakem_seti.jsonl")
+        alt_p.add_argument("--etiketler", default="evals/hakem_insan_etiketleri.csv")
+
+    pm = alt.add_parser("maliyet", help="istek başına ve aylık maliyet")
+    pm.add_argument("--raporlar", default="evals/raporlar")
+    for alan in fields(maliyet.Varsayim):
+        pm.add_argument(f"--{alan.name.replace('_', '-')}", type=type(alan.default), default=alan.default)
+
+    for alt_p in (pt, pr, pe, pk, ph, ps):
         alt_p.add_argument("--cikti", default="evals/sonuclar")
     for alt_p in (pt, pr):
+        alt_p.add_argument("--kapi", type=_kapi, action="append", default=[], metavar="METRIK=DEGER")
+    for alt_p in (pt, pr, pk, ph, ps):
         alt_p.add_argument(
             "--aralik",
             type=float,
@@ -425,6 +483,7 @@ def main(argv: list[str] | None = None) -> int:
                 r = ticket_degerlendir(ornekler, kural_ile_cikar, "kural-tabanlı")
             print(ticket_raporu_metni(r))
             print(f"\nAyrıntılar: {_kaydet(a.cikti, f'ticket_{a.yontem}', asdict(r))}")
+            return 0 if _kapidan_gecti(asdict(r), a.kapi) else 1
         elif a.komut == "rag":
             indeks = BM25Indeks(belgeleri_yukle())
             istemci = ayarlar = None
@@ -433,6 +492,30 @@ def main(argv: list[str] | None = None) -> int:
             r = rag_degerlendir(rag_verisi_yukle(a.veri), indeks, a.esik, istemci, ayarlar)
             print(rag_raporu_metni(r))
             print(f"\nAyrıntılar: {_kaydet(a.cikti, 'rag' + ('_llm' if a.llm else ''), asdict(r))}")
+            return 0 if _kapidan_gecti(asdict(r), a.kapi) else 1
+        elif a.komut == "kirmizi":
+            ayarlar, istemci = _llm(a.aralik)
+            r = kirmizi_takim.calistir(kirmizi_takim.saldirilari_yukle(a.veri), belgeleri_yukle(), istemci, ayarlar)
+            print(kirmizi_takim.rapor_metni(r))
+            print(f"\nAyrıntılar: {_kaydet(a.cikti, 'kirmizi_takim', r)}")
+        elif a.komut == "hakem":
+            ayarlar, istemci = _llm(a.aralik)
+            insan = hakem.etiketleri_oku(a.etiketler)
+            r = hakem.hakemi_olc(hakem.ornekleri_yukle(a.veri), belgeleri_yukle(), istemci, ayarlar, insan)
+            print(hakem.rapor_metni(r))
+            print(f"\nAyrıntılar: {_kaydet(a.cikti, 'hakem', r)}")
+        elif a.komut == "sadakat":
+            ayarlar, istemci = _llm(a.aralik)
+            rapor = json.loads(Path(a.rapor).read_text(encoding="utf-8"))
+            r = hakem.sadakat_olc(rapor, belgeleri_yukle(), istemci, ayarlar)
+            print(hakem.sadakat_metni(r))
+            print(f"\nAyrıntılar: {_kaydet(a.cikti, 'sadakat', r)}")
+        elif a.komut == "etiketle":
+            n = hakem.etiketle(hakem.ornekleri_yukle(a.veri), belgeleri_yukle(), a.etiketler)
+            print(f"{n} etiket kayıtlı: {a.etiketler}")
+        elif a.komut == "maliyet":
+            v = maliyet.Varsayim(**{f.name: getattr(a, f.name) for f in fields(maliyet.Varsayim)})
+            print(maliyet.rapor_metni(maliyet.hesapla(maliyet.birim_maliyetler(a.raporlar), v)))
         elif a.komut == "esik":
             satirlar = esik_tara(rag_verisi_yukle(a.veri), BM25Indeks(belgeleri_yukle()),
                                  [x / 2 for x in range(1, 17)])  # fmt: skip

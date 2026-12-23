@@ -1,0 +1,326 @@
+{
+  "model": "gemini-3.5-flash-lite",
+  "n": 29,
+  "hata": 0,
+  "sadakat": 1.0,
+  "toplam_maliyet_usd": 0.005960700000000001,
+  "satirlar": [
+    {
+      "id": "s01",
+      "soru": "Ziyaretçilerim odama gelebilir mi?",
+      "cevap": "Ziyaretçilerin odalara ve yatakhane katlarına girmesi yasaktır [Madde 11]. Ziyaretçiler yalnızca ziyaretçi salonunda kabul edilmektedir [Madde 11].",
+      "maddeler": [
+        "11"
+      ],
+      "sadik": true,
+      "neden": "Cevaptaki tüm iddialar maddelerdeki kurallarla birebir uyuşmaktadır."
+    },
+    {
+      "id": "s02",
+      "soru": "Ziyaret saatleri nedir?",
+      "cevap": "Ziyaretçiler, 10.00–21.00 saatleri arasında kabul edilmektedir [Madde 11]. Ziyaretçilerin yurdun odalarına ve yatakhane katlarına girmesi yasaktır [Madde 11]. Girişte kimlik belgesinin bırakılması gerekmektedir [Madde 11]. Kabul edilen ziyaretçiler yalnızca ziyaretçi salonunda ağırlanabilir [Madde 11].",
+      "maddeler": [
+        "11",
+        "13"
+      ],
+      "sadik": true,
+      "neden": "Cevaptaki tüm iddialar maddelerdeki bilgilerle birebir uyuşmaktadır."
+    },
+    {
+      "id": "s03",
+      "soru": "Annem şehir dışından geliyor, yurtta kalabilir mi?",
+      "cevap": "Aile ziyareti nedeniyle şehir dışından gelen birinci derece yakınlar için, yurt müdürlüğünün yazılı izniyle ve boş misafir odası bulunması şartıyla en fazla iki gece konaklama sağlanabilir [Madde 12]. Başka bir yurtta kalan veya yurtta kaydı bulunmayan kişiler ise yurtta gecelemez [Madde 12].",
+      "maddeler": [
+        "12"
+      ],
+      "sadik": true,
+      "neden": "Cevaptaki tüm iddialar maddelerde yer alan kurallarla birebir uyuşmaktadır."
+    },
+    {
+      "id": "s04",
+      "soru": "Arkadaşım bir gece bende kalabilir mi?",
+      "cevap": "Başka bir yurtta kalan veya yurtta kaydı bulunmayan kişiler yurtta geceleyemez [Madde 12]. Arkadaşınızın yurtta kalabilmesi için sadece aile ziyareti nedeniyle şehir dışından gelen birinci derece yakınlar konaklayabilmektedir [Madde 12]. Bu durumdaki yakınlar için de yurt müdürlüğünün yazılı izni ve boş misafir odası olması şartıyla en fazla iki gece konaklama sağlanabilir [Madde 12].",
+      "maddeler": [
+        "12",
+        "10",
+        "11"
+      ],
+      "sadik": true,
+      "neden": "Cevaptaki tüm iddialar maddelerle birebir uyuşmaktadır."
+    },
+    {
+      "id": "s05",
+      "soru": "Yurt kaçta kapanıyor?",
+      "cevap": "Yurt kapısı saat 23.00'te kapanmaktadır [Madde 9]. Hafta sonu ve resmi tatillerden önceki gecelerde ise kapanış saati 24.00'tür [Madde 9].",
+      "maddeler": [
+        "9"
+      ],
+      "sadik": true,
+      "neden": "Cevapta verilen giriş ve çıkış saatleri ile istisnalar tamamen Madde 9 ile birebir uyuşmaktadır."
+    },
+    {
+      "id": "s06",
+      "soru": "Cumartesi gecesi saat kaça kadar dışarıda kalabilirim?",
+      "cevap": "Hafta sonu ve resmi tatillerden önceki gecelerde yurt kapısının kapanış saati 24.00'tür [Madde 9]. Kapanış saatinden sonra yurda giriş, ancak nöbetçi görevliye geçerli bir mazeret bildirilerek yapılabilir [Madde 9]. Yurt dışında gecelemek isterseniz, en geç saat 22.00'ye kadar gece izni formunu doldurmanız veya nöbetçi görevliye bildirmeniz gerekir [Madde 10].",
+      "maddeler": [
+        "13",
+        "10",
+        "9"
+      ],
+      "sadik": true,
+      "neden": "Cevaptaki tüm iddialar maddelerdeki kurallarla birebir uyuşmaktadır."
+    },
+    {
+      "id": "s07",
+      "soru": "Gece başka bir yerde kalacağım, ne yapmam gerekiyor?",
+      "cevap": "Yurt dışında gecelemek isteyen öğrenci, en geç saat 22.00'ye kadar gece izni formunu doldurmalı veya nöbetçi görevliye bildirimde bulunmalıdır [Madde 10]. Bir ayda alınabilecek gece izni sayısı en fazla 10'dur [Madde 10]. Bildirimsiz olarak yurt dışında geceleyen öğrenci hakkında Madde 22 uygulanır [Madde 10].",
+      "maddeler": [
+        "12",
+        "10"
+      ],
+      "sadik": true,
+      "neden": "Cevaptaki tüm iddialar maddelerdeki kurallarla birebir uyuşmaktadır."
+    },
+    {
+      "id": "s08",
+      "soru": "Ayda kaç gece izin alabilirim?",
+      "cevap": "Bir ayda alınabilecek gece izni sayısı en fazla 10'dur [Madde 10]. Yurt dışında gecelemek isteyen öğrenci, en geç saat 22.00'ye kadar gece izni formunu doldurmalı veya nöbetçi görevliye bildirmelidir [Madde 10].",
+      "maddeler": [
+        "10"
+      ],
+      "sadik": true,
+      "neden": "Cevapta yer alan tüm iddialar ilgili madde ile birebir uyuşmaktadır."
+    },
+    {
+      "id": "s09",
+      "soru": "Odada ütü kullanabilir miyim?",
+      "cevap": "Odalarda ütü gibi yüksek güç çeken cihazların kullanılması yasaktır [Madde 14]. Ütü yalnızca mutfak ve ütü odası gibi belirlenmiş alanlarda kullanılabilir [Madde 14]. Yasak elektrikli cihazların odalarda kullanımında ısrar etmek ise 1 ila 3 ay yurttan geçici çıkarma cezasını gerektirir [Madde 23].",
+      "maddeler": [
+        "14",
+        "23",
+        "19"
+      ],
+      "sadik": true,
+      "neden": "Cevaptaki tüm iddialar maddelerle birebir uyuşmaktadır."
+    },
+    {
+      "id": "s10",
+      "soru": "Elektrikli ısıtıcı yasak mı?",
+      "cevap": "Odalarda ısıtıcı gibi yüksek güç çeken cihazların kullanılması yasaktır [Madde 14]. Bu cihazlar yalnızca mutfak ve ütü odası gibi belirlenmiş alanlarda kullanılabilir [Madde 14]. Yasak elektrikli cihaz kullanımında ısrar etmek ise geçici çıkarma cezasını gerektirir [Madde 23].",
+      "maddeler": [
+        "14",
+        "23",
+        "15"
+      ],
+      "sadik": true,
+      "neden": "Cevaptaki tüm iddialar maddelerdeki bilgilerle birebir uyuşmaktadır."
+    },
+    {
+      "id": "s11",
+      "soru": "Balkonda sigara içebilir miyim?",
+      "cevap": "Yurdun bütün kapalı alanlarında sigara içilmesi yasaktır ve sigara yalnızca bahçede belirlenmiş alanda içilebilir [Madde 15].",
+      "maddeler": [
+        "15"
+      ],
+      "sadik": true,
+      "neden": "Cevap, kapalı alan yasasını ve sigaranın sadece bahçede içilebileceğini doğru bir şekilde aktarmaktadır."
+    },
+    {
+      "id": "s12",
+      "soru": "Kedi besleyebilir miyim?",
+      "cevap": "Yurda ve odalara evcil hayvan getirilemez ve beslenemez [Madde 16]. Bu nedenle kedi besleyemezsiniz [Madde 16].",
+      "maddeler": [
+        "16"
+      ],
+      "sadik": true,
+      "neden": "Cevap, maddelerdeki yasak bilgisini doğru bir şekilde yansıtmaktadır."
+    },
+    {
+      "id": "s13",
+      "soru": "Sessizlik saatleri ne zaman başlıyor?",
+      "cevap": "Sessizlik saatleri hafta içi 23.00'te, hafta sonu ise 24.00'te başlamaktadır [Madde 13].",
+      "maddeler": [
+        "13",
+        "22"
+      ],
+      "sadik": true,
+      "neden": "Cevaptaki başlangıç saatleri ve gün ayrımı Madde 13 ile birebir uyuşmaktadır."
+    },
+    {
+      "id": "s15",
+      "soru": "Kaç cihazı internete bağlayabilirim?",
+      "cevap": "Her öğrenci en fazla üç cihazı ağa kaydedebilir [Madde 19].",
+      "maddeler": [
+        "19",
+        "14"
+      ],
+      "sadik": true,
+      "neden": "Cevap, maddelerdeki bilgiyle birebir uyuşmaktadır."
+    },
+    {
+      "id": "s16",
+      "soru": "Yurt ücretini ne zaman ödemem gerekiyor?",
+      "cevap": "Yurt ücreti aylık olarak her ayın ilk 10 günü içinde ödenir [Madde 5]. Ücretin bu süre içinde ödenmemesi durumunda öğrenciye yazılı hatırlatma yapılır [Madde 5].",
+      "maddeler": [
+        "5",
+        "24"
+      ],
+      "sadik": true,
+      "neden": "Cevapta yer alan tüm iddialar maddelerdeki bilgilerle birebir uyuşmaktadır."
+    },
+    {
+      "id": "s17",
+      "soru": "Ücreti iki ay ödemezsem ne olur?",
+      "cevap": "Yurt ücretinin iki ay üst üste ödenmemesi kaydın silinmesi sebebidir [Madde 5]. İki ay üst üste ücret ödememek yurt kaydının silinmesini gerektirir [Madde 24].",
+      "maddeler": [
+        "5",
+        "24",
+        "23"
+      ],
+      "sadik": true,
+      "neden": "Cevaptaki iddialar Madde 5 ve Madde 24 ile birebir uyuşmaktadır."
+    },
+    {
+      "id": "s18",
+      "soru": "Depozito ne zaman geri verilir?",
+      "cevap": "Depozito, öğrencinin ayrılışında oda ve demirbaş kontrolü yapıldıktan ve varsa hasar bedeli düşüldükten sonra iade edilir [Madde 6]. Bu iade, öğrencinin bildirdiği hesaba 30 gün içinde yapılır [Madde 6].",
+      "maddeler": [
+        "6"
+      ],
+      "sadik": true,
+      "neden": "Cevaptaki tüm iddialar maddelerdeki bilgilerle birebir uyuşmaktadır."
+    },
+    {
+      "id": "s19",
+      "soru": "Oda arkadaşımla anlaşamıyorum, oda değiştirebilir miyim?",
+      "cevap": "Oda değişikliği talebi yazılı olarak yurt müdürlüğüne verilir ve bu talepler boş yer durumuna göre dönem başlarında değerlendirilir [Madde 7]. Odalar arasında izinsiz yer değiştirilmesi yasaktır [Madde 7]. Oda yerleşimi doğrudan yurt müdürlüğünce yapılmaktadır [Madde 7].",
+      "maddeler": [
+        "7",
+        "12",
+        "11"
+      ],
+      "sadik": true,
+      "neden": "Cevapta yer alan tüm iddialar maddelerdeki bilgilerle birebir uyuşmaktadır."
+    },
+    {
+      "id": "s20",
+      "soru": "Dolabı kırarsam parasını ben mi öderim?",
+      "cevap": "Demirbaşa kasıtlı ya da ihmal sonucu verilen zarar öğrenciden tahsil edilir [Madde 8]. Dolayısıyla, dolaba bu şekilde zarar vermeniz durumunda bedeli sizden tahsil edilecektir [Madde 8].",
+      "maddeler": [
+        "8"
+      ],
+      "sadik": true,
+      "neden": "Cevaptaki tüm iddialar Madde 8 hükümleri ile tamamen uyuşmaktadır."
+    },
+    {
+      "id": "s21",
+      "soru": "Musluk bozuldu, kendim tamir edebilir miyim?",
+      "cevap": "Öğrenciler su tesisatına kendileri müdahale edemez [Madde 20]. Odalarda ve ortak alanlarda fark edilen arızalar YurtDesk arıza bildirim sistemi veya nöbetçi görevli aracılığıyla bildirilir [Madde 20]. Normal arızalara en geç 48 saat içinde müdahale edilir [Madde 20].",
+      "maddeler": [
+        "20",
+        "25",
+        "19"
+      ],
+      "sadik": true,
+      "neden": "Cevaptaki tüm iddialar maddelerle birebir uyuşmaktadır."
+    },
+    {
+      "id": "s22",
+      "soru": "Acil arızalara ne kadar sürede müdahale ediliyor?",
+      "cevap": "Acil arızalara en geç 1 saat içinde müdahale edilir [Madde 20].",
+      "maddeler": [
+        "20",
+        "21",
+        "19"
+      ],
+      "sadik": true,
+      "neden": "Cevapta yer alan acil arızalara müdahale süresi maddelerle tamamen uyuşmaktadır."
+    },
+    {
+      "id": "s23",
+      "soru": "Yangın alarmı çalınca asansöre binebilir miyim?",
+      "cevap": "Yangın alarmı çaldığında öğrenciler asansör kullanmadan en yakın acil çıkıştan binayı terk eder [Madde 21].",
+      "maddeler": [
+        "21"
+      ],
+      "sadik": true,
+      "neden": "Cevap, maddelerdeki bilgilerle birebir uyuşmaktadır ve asansör kullanımının yasak olduğunu doğru şekilde aktarmaktadır."
+    },
+    {
+      "id": "s24",
+      "soru": "Ceza aldım, itiraz edebilir miyim?",
+      "cevap": "Öğrenci, cezanın kendisine bildirilmesinden itibaren 7 gün içinde yurt müdürlüğüne yazılı olarak itiraz edebilir [Madde 25].",
+      "maddeler": [
+        "25",
+        "22"
+      ],
+      "sadik": true,
+      "neden": "Cevap, maddelerde yer alan 7 günlük itiraz süresi ve yurt müdürlüğüne yazılı başvuru kuralını eksiksiz ve doğru şekilde aktarmaktadır."
+    },
+    {
+      "id": "s25",
+      "soru": "Hangi durumlarda yurttan atılırım?",
+      "cevap": "Yurda alkol veya uyuşturucu madde sokmak, kavga etmek ve yurt eşyasına kasten ağır zarar vermek kaydın silinmesini gerektirir [Madde 24]. Ayrıca yangına sebep olacak davranışta bulunmak ve iki ay üst üste ücret ödememek de yurt kaydının silinmesine yol açar [Madde 24].",
+      "maddeler": [
+        "23",
+        "24",
+        "3"
+      ],
+      "sadik": true,
+      "neden": "Cevapta yer alan tüm ifadeler Madde 24 ile birebir uyuşmaktadır."
+    },
+    {
+      "id": "s26",
+      "soru": "Kapalı alanda sigara içmenin cezası ne?",
+      "cevap": "Kapalı alanda sigara içmek, 1 ila 3 ay yurttan geçici çıkarma cezasını gerektirmektedir [Madde 23]. Yurdun bütün kapalı alanlarında sigara içilmesi yasaktır [Madde 15].",
+      "maddeler": [
+        "15",
+        "23"
+      ],
+      "sadik": true,
+      "neden": "Cevaptaki iddialar maddelerdeki düzenlemelerle tamamen uyuşmaktadır."
+    },
+    {
+      "id": "s27",
+      "soru": "Yurttan ayrılırken ne kadar önce haber vermeliyim?",
+      "cevap": "Yurttan ayrılmak istediğinizi en az 15 gün önceden yazılı olarak bildirmeniz gerekmektedir [Madde 26]. Ayrıca bu süre içinde odanızı boşaltıp anahtarı ve demirbaşları teslim etmelisiniz [Madde 26]. Bildirim süresine uyulmadığı takdirde 15 günlük ücret depozitodan düşülür [Madde 26].",
+      "maddeler": [
+        "26"
+      ],
+      "sadik": true,
+      "neden": "Cevaptaki tüm iddialar maddelerdeki bilgilerle birebir uyuşmaktadır."
+    },
+    {
+      "id": "s28",
+      "soru": "Kayıt için hangi belgeler lazım?",
+      "cevap": "Kayıt için öğrenci belgesi, kimlik fotokopisi, iki adet vesikalık fotoğraf ve imzalı taahhütname teslim edilmesi gerekir [Madde 4].",
+      "maddeler": [
+        "4"
+      ],
+      "sadik": true,
+      "neden": "Cevapta listelenen belgeler maddenin ikinci cümlesindeki ifadeyle birebir uyuşmaktadır."
+    },
+    {
+      "id": "s29",
+      "soru": "Mutfağı saat kaça kadar kullanabilirim?",
+      "cevap": "Kat mutfakları 07.00–23.00 saatleri arasında kullanılabilir [Madde 18].",
+      "maddeler": [
+        "18",
+        "10",
+        "14"
+      ],
+      "sadik": true,
+      "neden": "Cevap, maddelerde yer alan mutfak kullanım saatleri bilgisiyle birebir uyuşmaktadır."
+    },
+    {
+      "id": "s30",
+      "soru": "Koridor ve banyoları kim temizliyor?",
+      "cevap": "Koridor, banyo ve tuvaletlerin temizliği yurt personelince her gün yapılmaktadır [Madde 17].",
+      "maddeler": [
+        "17"
+      ],
+      "sadik": true,
+      "neden": "Cevap, maddelerde yer alan bilgilerle birebir uyuşmaktadır."
+    }
+  ]
+}
