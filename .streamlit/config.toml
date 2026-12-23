@@ -7,5 +7,29 @@ gatherUsageStats = false
 [client]
 toolbarMode = "minimal"
 
+# Renkler emaye kapı plakalarından gelir: kobalt zemin, beyaz yazı. Kırmızı yalnızca acil talepler içindir.
 [theme]
-primaryColor = "#C2410C"
+# Streamlit her yazı tipi adresinde tek aile kabul eder; birden fazlası temanın tamamını devre dışı bırakır.
+font = "Barlow:https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&display=swap, sans-serif"
+headingFont = "Barlow Semi Condensed:https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@600&display=swap, sans-serif"
+paddingTop = "1.5rem"
+headingFontWeights = [600, 600, 600, 600, 600, 600]
+baseFontSize = 17
+baseRadius = "0.5rem"
+showWidgetBorder = true
+
+[theme.light]
+primaryColor = "#17408B"
+backgroundColor = "#F3F6FB"
+secondaryBackgroundColor = "#FFFFFF"
+textColor = "#14203A"
+borderColor = "#CBD5E6"
+linkColor = "#17408B"
+
+[theme.dark]
+primaryColor = "#3A6CD6"
+backgroundColor = "#101828"
+secondaryBackgroundColor = "#1B263B"
+textColor = "#E8EDF7"
+borderColor = "#38465F"
+linkColor = "#9DBBFF"

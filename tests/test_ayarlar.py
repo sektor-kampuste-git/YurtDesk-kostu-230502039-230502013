@@ -1,3 +1,6 @@
+import tomllib
+from pathlib import Path
+
 from yurtdesk.ayarlar import AKTARILAN_ANAHTARLAR, hiz_siniri, llm_ayarli, secretleri_ortama_aktar, sifre_dogru
 
 
@@ -227,3 +230,28 @@ def test_env_ornegi_kopyalaninca_cevrimdisi_mod(monkeypatch):
             monkeypatch.setenv(k, degerler[k])
     monkeypatch.setattr("yurtdesk.ayarlar.load_dotenv", lambda: None)
     assert llm_ayarli() is False, ".env.example içinde dolu (sahte) bir LLM anahtarı var"
+
+
+KOK = Path(__file__).parent.parent
+
+
+def _env_ornegi() -> dict[str, str]:
+    """.env.example'ı `docker --env-file` gibi okur: '=' sonrası her şey (yorum dahil) değerdir."""
+    satirlar = (KOK / ".env.example").read_text(encoding="utf-8").splitlines()
+    return dict(s.split("=", 1) for s in satirlar if s and not s.startswith("#"))
+
+
+def test_env_ornegi_docker_env_file_ile_uyumlu():
+    assert {k: v for k, v in _env_ornegi().items() if "#" in v or v != v.strip()} == {}
+
+
+def test_secrets_ornegi_env_ornegiyle_ayni_modeli_kullanir():
+    secrets = tomllib.loads((KOK / ".streamlit/secrets.toml.example").read_text(encoding="utf-8"))
+    assert secrets["LLM_MODEL"] == _env_ornegi()["LLM_MODEL"].split("#")[0].strip()
+
+
+def test_tema_yazi_tipleri_streamlit_tarafindan_kabul_edilir():
+    # Hatalı yazı tipi tanımı sayfayı bozmaz ama tüm temayı sessizce devre dışı bırakır; AppTest bunu görmez.
+    tema = tomllib.loads((KOK / ".streamlit/config.toml").read_text(encoding="utf-8"))["theme"]
+    for anahtar in ("font", "headingFont"):
+        assert tema[anahtar].count("family=") == 1, anahtar

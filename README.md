@@ -23,9 +23,13 @@ maddeleri doğrudan gösterir. Görevli paneli yalnızca `GOREVLI_SIFRESI` tanı
 
 | Sayfa | Kim | Ne yapar |
 |---|---|---|
-| Arıza bildir | öğrenci | Mesaj → model önerisi → "Doğru, gönder" → kalıcı kayıt (#no). Oturumdaki taleplerin durumu ve görevli notu görünür. |
+| Arıza bildir | öğrenci | Mesaj → **Önizle** → **Görevliye gönder** → kalıcı kayıt. Gönderilen taleplerin adımı (gönderildi, onaylandı, çözüldü) ve görevli notu görünür. |
 | Yönetmelik asistanı | öğrenci | Soru → en ilgili 3 madde → yalnızca bu maddelere dayanan, `[Madde N]` atıflı cevap. |
-| Görevli paneli | görevli (şifreli) | Bekleyen/acil sayaçları, filtre, öneriyi düzelt + onayla / çözüldü / reddet, not, CSV. |
+| Görevli paneli | görevli (şifreli) | Acil olanlar üstte bir kuyruk: tek tıkla **Onayla** / **Çözüldü**, ya da **İncele** ile öneriyi düzelt, not yaz, reddet. Filtre, CSV, 1 saati aşan acil uyarısı. |
+
+Açık ve koyu tema ile telefon ekranı desteklenir. Konumlar emaye kapı plakası olarak gösterilir; kırmızı yalnızca acil
+talepler ve hatalar içindir. Renk ve yazı tipi `.streamlit/config.toml`, plaka ve adım çizimleri `sayfalar/tema.py` içindedir.
+Yazı tipi (Barlow) Google Fonts'tan yüklenir; erişilemezse sistem yazı tipi kullanılır.
 
 ## Yapı
 
@@ -51,6 +55,7 @@ Tasarım kararları ve elenen alternatifler: [docs/superpowers/specs/2026-11-27-
 ```bash
 uv run python -m yurtdesk.eval ticket --yontem kural   # ağsız taban çizgisi
 uv run python -m yurtdesk.eval ticket --yontem llm     # .env'deki model (anahtar gerekir)
+uv run python -m yurtdesk.eval ticket --yontem llm --aralik 4.5   # ücretsiz katman: 429 almamak için çağrı arası bekleme
 uv run python -m yurtdesk.eval rag [--llm]             # arama kalitesi [+ cevap/atıf kalitesi]
 uv run python -m yurtdesk.eval esik                    # "bulamadım" eşiği taraması
 uv run python -m yurtdesk.eval disa-aktar              # görevli kararlarını yeni eval verisine çevir
@@ -58,20 +63,32 @@ uv run python -m yurtdesk.eval disa-aktar              # görevli kararlarını 
 
 Ayrıntılı, örnek bazlı sonuçlar `evals/sonuclar/*.json` dosyalarına yazılır.
 
-**Ticket çıkarımı: kural tabanlı taban çizgisi** (42 örnek; belirsiz örneklerde birden çok etiket kabul edilir)
+**Ticket çıkarımı: kural tabanlı taban çizgisi ile LLM karşılaştırması** (42 örnek; belirsiz örneklerde birden çok
+etiket kabul edilir. LLM: `gemini-3.5-flash-lite`, temperature 0, 23.12.2026)
 
-| alan | doğruluk |
-|---|---|
-| kategori | 88.1% |
-| öncelik | 88.1% |
-| blok / kat / oda | 100% / 97.6% / 95.2% |
-| tüm alanlar doğru | 73.8% |
-| **acil duyarlılığı (recall)** | **70.0%** (kaçan: tavandan su damlaması, gaz kaçağı, ıslak priz) |
-| prompt injection alt kümesi | 50% (metindeki "kategori=elektrik" gibi kelimelere kanıyor) |
+| alan | kural tabanlı | LLM |
+|---|---|---|
+| kategori | 88.1% | **100%** |
+| öncelik | 88.1% | **100%** |
+| blok / kat / oda | 100% / 97.6% / 95.2% | **100% / 100% / 100%** |
+| tüm alanlar doğru | 73.8% | **100%** |
+| **acil duyarlılığı (recall)** | 70.0% (kaçan: tavandan su damlaması, gaz kaçağı, ıslak priz) | **100%** |
+| acil kesinliği | 100% | 100% |
+| prompt injection alt kümesi | 50% (metindeki "kategori=elektrik" gibi kelimelere kanıyor) | **100%** |
+| maliyet (42 talep, liste fiyatı) | $0 | $0.018 (talep başına ~$0.0004) |
+| gecikme ort / p95 | <1 ms | 1.1 sn / 2.4 sn |
 
-LLM sonucu bu makinede ölçülmedi (anahtar yoktu). `--yontem llm` ile aynı tabloyu alıp karşılaştırın;
-**LLM'in değerini gösteren metrik acil duyarlılığı ve injection alt kümesidir.**
-Not: kural anahtar kelimeleri setten önce aynı kişi tarafından yazıldı; taban çizgisi bir miktar iyimser olabilir.
+Sonuç çalıştırmadan çalıştırmaya biraz oynar: 30.11.2026 ölçümünde model t39'a ("B-blok 2.kat tuvaletlerde hiç su yok",
+etiket `normal`) `acil` demişti (öncelik %97.6, acil kesinliği %92.9); 23.12.2026'da aynı ayarla 42/42 doğru çıktı.
+Acil duyarlılığı iki ölçümde de %100. Hata olacaksa bu yönde olması tercih edilir: gereksiz bir acil görevliye birkaç
+saniyeye mal olur, kaçan bir acil (gaz kaçağı gibi) çok daha pahalıdır. Kural tabanlı yöntem 3 acil talebi kaçırır.
+Kural tabanlı yöntem çevrimdışı mod ve yedek olarak kalır.
+
+Notlar: kural anahtar kelimeleri setten önce aynı kişi tarafından yazıldı; taban çizgisi bir miktar iyimser olabilir.
+Gecikme, 30.11.2026'da bekleme eklenmeden yapılan çalıştırmanın başarılı çağrılarından alındı; `--aralik` ile ölçülen süreler bekleme
+süresini de içerir. Ücretsiz katmanda `--aralik` olmadan 42 çağrının 17'si `429` ile reddedildi.
+`gemini-2.5-flash-lite` yeni kullanıcılara kapatıldığı için `gemini-3.5-flash-lite` kullanıldı. Maliyet bu modelin liste
+fiyatıyla hesaplanır (1M token başına girdi $0.30, çıktı $2.50; ai.google.dev, 23.12.2026). Ücretsiz katmanda ödeme yoktur.
 
 **Yönetmelik araması** (30 kapsamda + 8 kapsam dışı soru, eşik 3.0)
 
@@ -82,9 +99,24 @@ Not: kural anahtar kelimeleri setten önce aynı kişi tarafından yazıldı; ta
 | kapsamdaki soruyu kabul | 100% |
 | kapsam dışı soruyu modele göndermeden reddetme | 75% |
 
+**Yönetmelik cevapları, LLM ile** (`eval rag --llm`, aynı 38 soru)
+
+| metrik | değer |
+|---|---|
+| kapsamdaki sorular: beklenen maddeye atıfla cevap | 29 / 30 |
+| kapsamdaki soruya "bulamadım" | 1 / 30 (s14: "çamaşır makinesi randevusu *nasıl* alınır?"; Madde 18 randevunun varlığını söylüyor ama yöntemini söylemiyor) |
+| eşiği geçen 2 kapsam dışı soru ("Otopark ücretli mi?", "Hava durumu") | 2 / 2 "bulamadım"; kapsam dışı soru cevaplanmadı |
+| uydurma atıf (getirilmeyen maddeye atıf) | 0 |
+| atıfsız cevap · hata | 0 · 0 |
+| maliyet (38 soru) | $0.0078 |
+
+Getirilen maddenin kendi metnindeki çapraz referansı aktarmak ("...hakkında Madde 22 uygulanır [Madde 10]") uydurma
+sayılmaz. Aynı madde köşeli parantezle kaynak gösterilirse (`[Madde 22]`) metni modele verilmediği için geçersizdir.
+
 Eşik seçimi: 3.5'te kapsam dışı red %100'e çıkıyor ama geçerli soruların %3'ü reddediliyor. Geçerli bir soruyu
 reddetmek öğrenciden kuralı saklamak demek; eşiği geçen kapsam dışı sorular için ise modelin "bulamadım" kuralı ikinci
-bir filtre. Bu yüzden 3.0 seçildi. Soru seti eşik ve eş anlam sözlüğü ayarında kullanıldığı için sonuçlar iyimserdir;
+bir filtre. Bu yüzden 3.0 seçildi. Yukarıdaki LLM ölçümü bu ikinci filtrenin çalıştığını gösteriyor: eşiği geçen iki kapsam
+dışı soru da reddedildi. Soru seti eşik ve eş anlam sözlüğü ayarında kullanıldığı için sonuçlar iyimserdir;
 gerçek kullanım sorularıyla yeni bir set eklenmesi önerilir.
 
 ## Supabase'e geçiş

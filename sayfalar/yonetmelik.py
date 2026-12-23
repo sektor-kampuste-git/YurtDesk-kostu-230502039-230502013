@@ -15,17 +15,16 @@ ORNEK_SORULAR = [
 
 st.session_state.setdefault("rag_gecmisi", [])  # [(soru, RagCevap | str)]
 
-st.markdown("### Yönetmelik asistanı")
-st.caption(
-    "Cevaplar yalnızca yurt yönetmeliğindeki maddelere dayanır ve kaynak maddeyi gösterir. "
-    "Bağlayıcı karar için yurt müdürlüğüne danışın."
+st.title("Yönetmelik asistanı")
+st.markdown(
+    "Yurt kurallarını sorun; cevap, dayandığı maddeyle birlikte gelir. Bağlayıcı karar için yurt müdürlüğüne danışın."
 )
 indeks = yonetmelik()
 kaynaklar = sorted({m.kaynak for m in indeks.maddeler})
 if any("ornek" in k for k in kaynaklar):
-    st.info("Şu an **örnek** yönetmelik yüklü (tanıtım amaçlı, resmi metin değildir).", icon="ℹ️")
+    st.info("Şu an **örnek** yönetmelik yüklü (tanıtım amaçlı, resmi metin değildir).", icon=":material/info:")
 if llm() is None:
-    st.caption("⚙️ Model bağlı değil: cevap üretilmez, ilgili maddeler doğrudan gösterilir.")
+    st.caption("Çevrimdışı mod: cevap üretilmez, ilgili maddeler doğrudan gösterilir.")
 
 
 def _goster(c: RagCevap) -> None:
@@ -39,26 +38,27 @@ def _goster(c: RagCevap) -> None:
         st.warning("Cevap herhangi bir maddeye atıf yapmıyor; doğrulamak için aşağıdaki kaynaklara bakın.")
     for sira, b in enumerate(c.kaynaklar):
         acik = c.mod == "cikarimsal" and sira == 0
-        with st.expander(f"📄 {b.madde.etiket}  ·  benzerlik {b.skor:.1f}", expanded=acik):
+        with st.expander(b.madde.etiket, expanded=acik, icon=":material/article:"):
             if b.madde.bolum:
                 st.caption(b.madde.bolum)
             st.write(b.madde.metin)
     if c.model:
-        st.caption(
-            f"Model: {c.model} · {c.girdi_token}+{c.cikti_token} token · ${c.maliyet_usd:.6f} · {c.sure_sn:.1f} sn"
-        )
+        st.caption(f"{c.model}, {c.girdi_token + c.cikti_token} token, \\${c.maliyet_usd:.6f}, {c.sure_sn:.1f} sn")
 
 
-ornek_kolonlari = st.columns(len(ORNEK_SORULAR))
 ornek_soru = None
-for kolon, ornek in zip(ornek_kolonlari, ORNEK_SORULAR, strict=True):
-    if kolon.button(ornek, width="stretch"):
-        ornek_soru = ornek
+ornek_alani = st.empty()
+if not st.session_state.rag_gecmisi:
+    with ornek_alani.container():
+        st.markdown("**Sık sorulanlar**")
+        for ornek in ORNEK_SORULAR:
+            if st.button(ornek, icon=":material/chat_bubble:"):
+                ornek_soru = ornek
 
 for gecmis_soru, gecmis_cevap in st.session_state.rag_gecmisi:
-    with st.chat_message("user"):
+    with st.chat_message("user", avatar=":material/person:"):
         st.write(gecmis_soru)
-    with st.chat_message("assistant"):
+    with st.chat_message("assistant", avatar=":material/menu_book:"):
         if isinstance(gecmis_cevap, RagCevap):
             _goster(gecmis_cevap)
         else:
@@ -66,9 +66,10 @@ for gecmis_soru, gecmis_cevap in st.session_state.rag_gecmisi:
 
 soru = st.chat_input("Yönetmelikle ilgili sorunuzu yazın") or ornek_soru
 if soru and hiz_izni("rag_zamanlari", maks=8):
-    with st.chat_message("user"):
+    ornek_alani.empty()
+    with st.chat_message("user", avatar=":material/person:"):
         st.write(soru)
-    with st.chat_message("assistant"):
+    with st.chat_message("assistant", avatar=":material/menu_book:"):
         baglanti = llm()
         ayarlar, istemci = baglanti if baglanti else (None, None)
         try:

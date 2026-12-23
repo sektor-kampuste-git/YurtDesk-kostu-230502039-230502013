@@ -9,21 +9,14 @@ from pathlib import Path
 import streamlit as st
 
 from yurtdesk.ayarlar import GirisKoruyucu, KayanPencere, hiz_siniri, istemci_ip, llm_ayarli
-from yurtdesk.depo import Durum, TalepDeposu, depo_olustur
+from yurtdesk.depo import TalepDeposu, depo_olustur
 from yurtdesk.extract import ButceHatasi, CikarimSonucu, girdiyi_dogrula, ticket_cikar
 from yurtdesk.kural import kural_ile_cikar
 from yurtdesk.llm import LLMAyarlari, istemci_olustur
 from yurtdesk.rag import BM25Indeks, belgeleri_yukle
-from yurtdesk.schema import Konum, Oncelik
+from yurtdesk.schema import Konum
 
 KOK = Path(__file__).resolve().parent.parent
-ONCELIK_ROZET = {Oncelik.ACIL: "🔴 acil", Oncelik.NORMAL: "🟠 normal", Oncelik.DUSUK: "🟢 düşük"}
-DURUM_ROZET = {
-    Durum.BEKLEMEDE: "⏳ beklemede",
-    Durum.ONAYLANDI: "🔧 onaylandı",
-    Durum.REDDEDILDI: "✖️ reddedildi",
-    Durum.COZULDU: "✅ çözüldü",
-}
 
 
 def konum_metni(k: Konum) -> str:
@@ -32,7 +25,7 @@ def konum_metni(k: Konum) -> str:
         k.kat is not None and f"{k.kat}. kat",
         k.oda and f"oda {k.oda}",
     ]
-    return " · ".join(p for p in parcalar if p) or "konum belirtilmemiş"
+    return ", ".join(p for p in parcalar if p) or "konum belirtilmemiş"
 
 
 @st.cache_resource(show_spinner=False)
@@ -120,7 +113,7 @@ def cikar(metin: str) -> CikarimSonucu:
 
 def mod_bilgisi() -> None:
     if llm() is None:
-        st.caption("⚙️ Çevrimdışı mod: model ayarı yok, kural tabanlı sınıflandırma kullanılıyor.")
+        st.caption("Çevrimdışı mod: model ayarı yok, kural tabanlı sınıflandırma kullanılıyor.")
 
 
 def hiz_izni(anahtar: str, maks: int = 5, pencere_sn: int = 60) -> bool:

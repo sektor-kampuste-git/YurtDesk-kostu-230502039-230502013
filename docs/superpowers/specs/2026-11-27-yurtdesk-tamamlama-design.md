@@ -53,3 +53,12 @@ düzenle+onayla / reddet / çözüldü; özet metrikler (bekleyen, acil, ortalam
 
 ## Yapımcıya kalanlar
 Gerçek yönetmelik metninin `belgeler/` klasörüne konması, Supabase projesi ve deploy hesabı (kullanıcı eylemi).
+
+## Arayüz yenilemesi (2026-12-23)
+Kullanıcı "güzel, modern ve kullanışlı bir arayüz" istedi; aşağıdaki seçimler yapımcının kararıdır.
+- **Görsel dil:** konum, emaye kapı plakası olarak çizilir (kobalt zemin, beyaz yazı); yazı tipi tabela kökenli Barlow.
+  Dikkat çeken tek öğe plakadır; kırmızı yalnızca acil/hata içindir. Açık ve koyu tema.
+- **Görevli paneli:** tablo + satır seçimi yerine kuyruk. En sık iş (öneriyi olduğu gibi onaylamak) tek tık; düzeltme
+  formu kartın içinde açılır, telefonda da çalışır. Elenen: dialog (bağlamı örter), yan panel (telefonda listenin altına düşer).
+- **Çakışma:** tek tık karar, kaydın durumu listelendiğinden beri değiştiyse uygulanmaz.
+- **Güvenlik:** özel HTML yalnızca `sayfalar/tema.py` içinde üretilir; öğrenci ve model metni `escape` edilir.

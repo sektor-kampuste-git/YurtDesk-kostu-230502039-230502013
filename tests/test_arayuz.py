@@ -47,26 +47,48 @@ def _buton(at: AppTest, etiket: str):
     return next(b for b in at.button if b.label == etiket)
 
 
+def _html(at: AppTest) -> str:
+    return " ".join(e.proto.body for e in at.get("html"))
+
+
 def test_ogrenci_akisi_kaydeder(ortam):
     at = _calistir("sayfalar/ogrenci.py")
     assert any("Çevrimdışı mod" in c.value for c in at.caption)
     at.text_area[0].set_value("312 numaralı odada prizden kıvılcım çıktı").run()
-    _buton(at, "Analiz et").click().run()
+    _buton(at, "Önizle").click().run()
     assert not at.exception
-    onizleme = " ".join(md.value for md in at.markdown)
-    assert "elektrik" in onizleme and "🔴 acil" in onizleme
-    _buton(at, "Doğru, gönder").click().run()
+    onizleme = _html(at)
+    assert "Elektrik" in onizleme and ">Acil<" in onizleme and "<b>312</b>" in onizleme
+    _buton(at, "Görevliye gönder").click().run()
     assert not at.exception
 
     kayitlar = SqliteDeposu(ortam).listele()
     assert len(kayitlar) == 1 and kayitlar[0].metin == "312 numaralı odada prizden kıvılcım çıktı"
     assert at.session_state.gonderilen_idler == [kayitlar[0].id]
+    assert at.text_area[0].value == ""  # form yeni talep için boşalır
+    assert "Gönderildi" in _html(at)
+
+
+def test_ogrenci_ornek_secince_mesaj_dolar():
+    at = _calistir("sayfalar/ogrenci.py")
+    at.button_group[0].set_value("Akan musluk").run()
+    assert not at.exception
+    assert "musluk sabahtan beri akıyor" in at.text_area[0].value
+
+
+def test_ogrenci_onizlemeden_sonra_degisen_mesaj_gonderilemez():
+    at = _calistir("sayfalar/ogrenci.py")
+    at.text_area[0].set_value("B blokta musluk akıyor").run()
+    _buton(at, "Önizle").click().run()
+    assert _buton(at, "Görevliye gönder").disabled is False
+    at.text_area[0].set_value("C blokta priz bozuk").run()
+    assert _buton(at, "Görevliye gönder").disabled is True
 
 
 def test_ogrenci_kisa_girdi_uyarir():
     at = _calistir("sayfalar/ogrenci.py")
     at.text_area[0].set_value("abc").run()
-    _buton(at, "Analiz et").click().run()
+    _buton(at, "Önizle").click().run()
     assert any("birkaç kelime" in w.value for w in at.warning)
 
 
@@ -74,7 +96,7 @@ def test_ogrenci_hiz_siniri():
     at = _calistir("sayfalar/ogrenci.py")
     at.text_area[0].set_value("musluk akıyor banyoda").run()
     for _ in range(6):
-        _buton(at, "Analiz et").click().run()
+        _buton(at, "Önizle").click().run()
     assert any("Çok sık istek" in w.value for w in at.warning)
 
 
@@ -107,10 +129,63 @@ def test_gorevli_sifre_ve_karar(ortam):
     assert not at.exception
     assert at.session_state.gorevli_girisi is True
     assert any(m.label == "Bekleyen" and m.value == "1" for m in at.metric)
-    # Tablo seçimi AppTest'te desteklenmediği için kararı doğrudan depoda doğrularız.
-    depo.guncelle(talep_id, ticket=depo.getir(talep_id).ticket, durum=Durum.COZULDU, gorevli_notu="değişti")
+    at.button(key=f"hizli_{talep_id}").click().run()
+    assert not at.exception
+    assert depo.getir(talep_id).durum is Durum.ONAYLANDI
+    assert any(m.label == "Bekleyen" and m.value == "0" for m in at.metric)
+
+
+def _panel(ortam, *metinler: str) -> tuple[SqliteDeposu, list[int], AppTest]:
+    from yurtdesk.kural import kural_ile_cikar
+
+    depo = SqliteDeposu(ortam)
+    idler = [depo.ekle(m, kural_ile_cikar(m)) for m in metinler]
+    at = AppTest.from_file(str(KOK / "sayfalar/gorevli.py"), default_timeout=30)
+    at.session_state.gorevli_girisi = True
     at.run()
-    assert any(m.label == "Çözülen" and m.value == "1" for m in at.metric)
+    assert not at.exception, at.exception
+    return depo, idler, at
+
+
+def test_gorevli_oneriyi_duzeltip_onaylar(ortam):
+    depo, [talep_id], at = _panel(ortam, "koridorda lamba titriyor")
+    at.button(key=f"incele_{talep_id}").click().run()
+    next(t for t in at.text_input if t.label == "Blok").set_value("c")
+    next(t for t in at.text_area if "Görevli notu" in t.label).set_value("Yarın bakılacak")
+    _buton(at, "Kaydet ve onayla").click().run()
+    assert not at.exception
+    k = depo.getir(talep_id)
+    assert (k.durum, k.ticket.konum.blok, k.gorevli_notu, k.duzeltildi) == (
+        Durum.ONAYLANDI,
+        "C",
+        "Yarın bakılacak",
+        True,
+    )
+
+
+def test_gorevli_gecersiz_duzeltme_kaydedilmez(ortam):
+    depo, [talep_id], at = _panel(ortam, "koridorda lamba titriyor")
+    at.button(key=f"incele_{talep_id}").click().run()
+    next(t for t in at.text_input if t.label == "Oda").set_value("abc")
+    _buton(at, "Kaydet ve onayla").click().run()
+    assert any("Kaydedilemedi" in e.value for e in at.error)
+    assert depo.getir(talep_id).durum is Durum.BEKLEMEDE
+
+
+def test_gorevli_hizli_karar_baska_gorevlinin_kararini_ezmez(ortam):
+    depo, [talep_id], at = _panel(ortam, "koridorda lamba titriyor")
+    depo.guncelle(talep_id, ticket=depo.getir(talep_id).ticket, durum=Durum.REDDEDILDI, gorevli_notu="mükerrer")
+    at.button(key=f"hizli_{talep_id}").click().run()
+    assert not at.exception
+    k = depo.getir(talep_id)
+    assert (k.durum, k.gorevli_notu) == (Durum.REDDEDILDI, "mükerrer")
+
+
+def test_gorevli_kuyrugu_sayfalanir(ortam):
+    _, _, at = _panel(ortam, *[f"koridorda lamba titriyor {i}" for i in range(23)])
+    assert sum(b.label == "İncele" for b in at.button) == 20
+    _buton(at, "Daha fazla göster (3)").click().run()
+    assert sum(b.label == "İncele" for b in at.button) == 23
 
 
 def test_gorevli_sifre_tanimsizsa_kapali(monkeypatch):
@@ -182,7 +257,7 @@ def test_llm_butcesi_dolunca_kural_moduna_duser(monkeypatch, ortam):
     monkeypatch.setenv("LLM_DAKIKA_LIMIT", "0")
     at = _calistir("sayfalar/ogrenci.py")
     at.text_area[0].set_value("312 numaralı odada prizden kıvılcım çıktı").run()
-    _buton(at, "Analiz et").click().run()
+    _buton(at, "Önizle").click().run()
     assert not at.exception
     assert any("yoğun" in i.value for i in at.info)
     assert at.session_state.onizleme[1].model == "kural-tabanlı"

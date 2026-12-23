@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 148 44" role="img" aria-label="YurtDesk">
+  <rect width="148" height="44" rx="6" fill="#17408B"/>
+  <rect x="3.5" y="3.5" width="141" height="37" rx="3.5" fill="none" stroke="#F6F9FF" stroke-width="1.5"/>
+  <text x="74" y="30" text-anchor="middle" fill="#F6F9FF" font-family="'Barlow Semi Condensed','Arial Narrow',Arial,sans-serif" font-size="24" font-weight="600">YurtDesk</text>
+</svg>
