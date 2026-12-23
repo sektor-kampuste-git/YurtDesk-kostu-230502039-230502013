@@ -60,5 +60,5 @@ Kullanıcı "güzel, modern ve kullanışlı bir arayüz" istedi; aşağıdaki s
   Dikkat çeken tek öğe plakadır; kırmızı yalnızca acil/hata içindir. Açık ve koyu tema.
 - **Görevli paneli:** tablo + satır seçimi yerine kuyruk. En sık iş (öneriyi olduğu gibi onaylamak) tek tık; düzeltme
   formu kartın içinde açılır, telefonda da çalışır. Elenen: dialog (bağlamı örter), yan panel (telefonda listenin altına düşer).
-- **Çakışma:** tek tık karar, kaydın durumu listelendiğinden beri değiştiyse uygulanmaz.
+- **Çakışma:** görevli kararı, kayıt ekrana geldiğinden beri değiştiyse yazılmaz (`guncelleme` değeri UPDATE koşuludur).
 - **Güvenlik:** özel HTML yalnızca `sayfalar/tema.py` içinde üretilir; öğrenci ve model metni `escape` edilir.

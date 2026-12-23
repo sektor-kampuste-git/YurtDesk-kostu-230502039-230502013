@@ -181,6 +181,21 @@ def test_gorevli_hizli_karar_baska_gorevlinin_kararini_ezmez(ortam):
     assert (k.durum, k.gorevli_notu) == (Durum.REDDEDILDI, "mükerrer")
 
 
+def test_gorevli_acik_form_baska_gorevlinin_kararini_ezmez(ortam):
+    depo, [talep_id], at = _panel(ortam, "koridorda lamba titriyor")
+    at.button(key=f"incele_{talep_id}").click().run()
+    # Form açıkken başka bir görevli not ekler; durum aynı kaldığı için talep listede durur.
+    depo.guncelle(talep_id, ticket=depo.getir(talep_id).ticket, durum=Durum.BEKLEMEDE, gorevli_notu="usta çağrıldı")
+    _buton(at, "Kaydet ve onayla").click().run()
+    assert not at.exception
+    assert any("başka bir görevli" in w.value for w in at.warning)
+    k = depo.getir(talep_id)
+    assert (k.durum, k.gorevli_notu) == (Durum.BEKLEMEDE, "usta çağrıldı")
+    # Güncel hali gördükten sonra yeniden kaydedebilir.
+    _buton(at, "Kaydet ve onayla").click().run()
+    assert depo.getir(talep_id).durum is Durum.ONAYLANDI
+
+
 def test_gorevli_kuyrugu_sayfalanir(ortam):
     _, _, at = _panel(ortam, *[f"koridorda lamba titriyor {i}" for i in range(23)])
     assert sum(b.label == "İncele" for b in at.button) == 20

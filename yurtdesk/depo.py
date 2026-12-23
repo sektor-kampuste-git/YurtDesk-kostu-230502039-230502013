@@ -33,6 +33,10 @@ class Durum(str, Enum):
     COZULDU = "çözüldü"
 
 
+class CakismaHatasi(RuntimeError):
+    """Kayıt, okunduğundan beri başka biri tarafından değiştirilmiş; güncelleme uygulanmadı."""
+
+
 ACIK_DURUMLAR = (Durum.BEKLEMEDE, Durum.ONAYLANDI)
 
 
@@ -183,20 +187,37 @@ class TalepDeposu(ABC):
         )
         return [self._kayda_cevir(s) for s in satirlar]
 
-    def guncelle(self, talep_id: int, *, ticket: Ticket, durum: Durum, gorevli_notu: str | None = None) -> None:
-        """Görevli kararını kaydeder. `model_ticket` değişmez. Kayıt yoksa KeyError."""
+    def guncelle(
+        self,
+        talep_id: int,
+        *,
+        ticket: Ticket,
+        durum: Durum,
+        gorevli_notu: str | None = None,
+        beklenen_guncelleme: datetime | None = None,
+    ) -> None:
+        """Görevli kararını kaydeder. `model_ticket` değişmez. Kayıt yoksa KeyError.
+
+        `beklenen_guncelleme` verilirse (okunan kaydın `guncelleme` değeri) kayıt o andan beri değiştiyse hiçbir şey
+        yazılmaz ve CakismaHatasi yükselir. Kontrol UPDATE'in kendi koşuludur; eşzamanlı isteklerden biri kazanır.
+        """
+        surum = [] if beklenen_guncelleme is None else [self._zaman_yaz(beklenen_guncelleme)]
         satirlar = self._calistir(
             "UPDATE {t} SET kategori = ?, oncelik = ?, blok = ?, kat = ?, oda = ?, ozet = ?, gerekce = ?, "
-            "durum = ?, gorevli_notu = ?, guncelleme = ? WHERE id = ? RETURNING id",
+            "durum = ?, gorevli_notu = ?, guncelleme = ? WHERE id = ?"
+            f"{' AND guncelleme = ?' if surum else ''} RETURNING id",
             (
                 *_ticket_sutunlari(ticket),
                 Durum(durum).value,
                 (gorevli_notu or "").strip() or None,
                 self._zaman_yaz(datetime.now(UTC)),
                 talep_id,
+                *surum,
             ),
         )
         if not satirlar:
+            if surum and self.getir(talep_id) is not None:
+                raise CakismaHatasi(talep_id)
             raise KeyError(talep_id)
 
     def istatistik(self) -> Istatistik:

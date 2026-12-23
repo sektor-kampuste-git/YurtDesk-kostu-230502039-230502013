@@ -13,7 +13,7 @@ from pydantic import ValidationError
 from sayfalar.ortak import depo, giris_koruyucu, istemci_anahtari, konum_metni
 from sayfalar.tema import bas_harf, gecen_sure, gecikti_mi, mesaj_html, talep_html
 from yurtdesk.ayarlar import MIN_SIFRE_UZUNLUGU, csv_guvenli, sifre_dogru, sifre_yeterince_uzun
-from yurtdesk.depo import Durum, TalepKaydi
+from yurtdesk.depo import CakismaHatasi, Durum, TalepKaydi
 from yurtdesk.schema import Kategori, Oncelik, Ticket
 
 SAYFA_BOYU = 20
@@ -51,18 +51,22 @@ def _bildir(talep_id: int, durum: Durum) -> None:
     st.toast(f"{talep_id} numaralı talep {durum.value}.", icon=":material/check_circle:")
 
 
-def _hizli_karar(talep_id: int, beklenen: Durum, yeni: Durum) -> None:
+def _hizli_karar(k: TalepKaydi, yeni: Durum) -> None:
     """Öneriyi değiştirmeden bir sonraki duruma geçirir. Başka bir görevli araya girdiyse üzerine yazmaz."""
-    kayit = depo().getir(talep_id)
-    if kayit is None or kayit.durum != beklenen:
-        st.toast(f"{talep_id} numaralı talebi başka bir görevli güncelledi; liste yenilendi.", icon=":material/sync:")
-        return
-    depo().guncelle(talep_id, ticket=kayit.ticket, durum=yeni, gorevli_notu=kayit.gorevli_notu)
-    _bildir(talep_id, yeni)
+    try:
+        depo().guncelle(
+            k.id, ticket=k.ticket, durum=yeni, gorevli_notu=k.gorevli_notu, beklenen_guncelleme=k.guncelleme
+        )  # fmt: skip
+    except (CakismaHatasi, KeyError):
+        st.toast(f"{k.id} numaralı talebi başka bir görevli güncelledi; liste yenilendi.", icon=":material/sync:")
+    else:
+        _bildir(k.id, yeni)
 
 
-def _ac_kapat(talep_id: int) -> None:
-    st.session_state.acik_talep = None if st.session_state.get("acik_talep") == talep_id else talep_id
+def _ac_kapat(k: TalepKaydi) -> None:
+    acik = st.session_state.get("acik_talep") == k.id
+    st.session_state.acik_talep = None if acik else k.id
+    st.session_state.acik_surum = None if acik else k.guncelleme  # görevlinin gördüğü sürüm
 
 
 def _basa_don() -> None:
@@ -123,7 +127,14 @@ def _ayrinti(k: TalepKaydi) -> None:
     except ValidationError as e:
         st.error("Kaydedilemedi: " + "; ".join(hata["msg"] for hata in e.errors()))
     else:
-        depo().guncelle(k.id, ticket=yeni, durum=karar, gorevli_notu=notu)
+        try:
+            depo().guncelle(
+                k.id, ticket=yeni, durum=karar, gorevli_notu=notu, beklenen_guncelleme=st.session_state.acik_surum
+            )  # fmt: skip
+        except (CakismaHatasi, KeyError):
+            st.session_state.acik_surum = k.guncelleme  # form artık güncel hali gösteriyor
+            st.warning("Siz düzenlerken başka bir görevli bu talebi güncelledi. Formu kontrol edip yeniden kaydedin.")
+            return
         st.session_state.acik_talep = None
         _bildir(k.id, karar)
         st.rerun()
@@ -222,11 +233,11 @@ for k in kayitlar[:gosterilen]:
                 etiket, yeni_durum, ikon = adim
                 st.button(
                     etiket, key=f"hizli_{k.id}", type="primary", icon=ikon, width="stretch",
-                    on_click=_hizli_karar, args=(k.id, k.durum, yeni_durum),
+                    on_click=_hizli_karar, args=(k, yeni_durum),
                 )  # fmt: skip
             st.button(
                 "Kapat" if acik else "İncele", key=f"incele_{k.id}", width="stretch",
-                icon=":material/expand_less:" if acik else ":material/edit:", on_click=_ac_kapat, args=(k.id,),
+                icon=":material/expand_less:" if acik else ":material/edit:", on_click=_ac_kapat, args=(k,),
             )  # fmt: skip
         if acik:
             _ayrinti(k)

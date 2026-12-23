@@ -8,7 +8,7 @@ import uuid
 
 import pytest
 
-from yurtdesk.depo import Durum, PostgresDeposu, SqliteDeposu, depo_olustur
+from yurtdesk.depo import CakismaHatasi, Durum, PostgresDeposu, SqliteDeposu, depo_olustur
 from yurtdesk.extract import CikarimSonucu
 from yurtdesk.schema import Oncelik, Ticket
 
@@ -137,3 +137,21 @@ def test_supabase_sql_dosyasi_kodla_senkron():
     dosya = (Path(__file__).parent.parent / "sql" / "supabase_schema.sql").read_text(encoding="utf-8")
     beklenen = textwrap.dedent(ddl_postgres()).strip().replace("{t}", "talepler")
     assert beklenen in dosya, "sql/supabase_schema.sql eski; README'deki üretme komutunu çalıştırın"
+
+
+def test_eski_surumle_guncelleme_reddedilir(depo):
+    talep_id = depo.ekle("B blok 3. kat musluk akıyor", sonuc())
+    gorulen = depo.getir(talep_id)
+    depo.guncelle(talep_id, ticket=gorulen.ticket, durum=Durum.REDDEDILDI, gorevli_notu="mükerrer",
+                  beklenen_guncelleme=gorulen.guncelleme)  # fmt: skip
+    with pytest.raises(CakismaHatasi):
+        depo.guncelle(talep_id, ticket=gorulen.ticket, durum=Durum.ONAYLANDI, beklenen_guncelleme=gorulen.guncelleme)
+    k = depo.getir(talep_id)
+    assert (k.durum, k.gorevli_notu) == (Durum.REDDEDILDI, "mükerrer")
+
+
+def test_surumlu_guncelleme_kayit_yoksa_keyerror(depo):
+    talep_id = depo.ekle("B blok 3. kat musluk akıyor", sonuc())
+    k = depo.getir(talep_id)
+    with pytest.raises(KeyError):
+        depo.guncelle(talep_id + 999, ticket=k.ticket, durum=Durum.ONAYLANDI, beklenen_guncelleme=k.guncelleme)
