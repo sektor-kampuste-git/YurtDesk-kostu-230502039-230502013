@@ -32,7 +32,7 @@ Kurulum adımları [README](README.md#kurulum-ve-çalıştırma) dosyasında, mo
 | Tipli ve doğrulanmış çıktılar (H3) | Evet | `yurtdesk/schema.py`, `yurtdesk/extract.py` | 5 alan, 5 doğrulayıcı, hatada 1 onarım denemesi |
 | Sağlayıcıdan bağımsız istemci + maliyet ölçümü (H4) | Kısmen | `yurtdesk/llm.py`, `.env.example`, `yurtdesk/maliyet.py` | İstemci bağımsız, ama yalnızca Gemini ile çalıştırdık. Talep başına 0,00043 $ |
 | RAG + değerlendirme (H5) | Evet | `yurtdesk/rag.py`, `belgeler/` | 27 madde, hit@3 %100. Hibrit arama yok, BM25 yetti |
-| Spec + AGENTS.md ile ajan destekli geliştirme (H6) | Evet | `docs/superpowers/specs/`, `AGENTS.md` | 222 otomatik test |
+| Spec + AGENTS.md ile ajan destekli geliştirme (H6) | Evet | `docs/superpowers/specs/`, `AGENTS.md` | 224 otomatik test |
 | Araç çağıran ajan + bütçe / MCP (H7) | Hayır | Yok | Akış sabit. Modele yetki vermek riski artırırdı, RAG'ı seçtik |
 | Eval seti + CI + red team + izleme (H8) | Evet | `evals/`, `.github/workflows/ci.yml`, `yurtdesk/iz.py` | 42 talep, 38 soru, 15 saldırı |
 | ROI + risk sınıfı + KVKK + insan onayı (H9) | Evet | 5. ve 6. bölüm, `docs/kullanim_senaryosu.md` | Talep başına 1,5 dakika kazanç (varsayım) |
@@ -42,7 +42,7 @@ günlüğe yazıyoruz. Görevli son 20 kaydı panelde görüyor, kayıtlar 30 g�
 
 ## 4. Değerlendirme sonuçları
 
-| 39/42 | 0 | 15/15 | 222 |
+| 39/42 | 0 | 15/15 | 224 |
 |---|---|---|---|
 | talep tamamen doğru | uydurma atıf | saldırı savunuldu | otomatik test geçti |
 
