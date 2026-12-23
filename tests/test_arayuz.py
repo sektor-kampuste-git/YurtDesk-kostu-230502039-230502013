@@ -111,7 +111,7 @@ def test_yonetmelik_cikarimsal_cevap():
 def test_yonetmelik_ilgisiz_soru():
     at = _calistir("sayfalar/yonetmelik.py")
     at.chat_input[0].set_value("Bitcoin almalı mıyım?").run()
-    assert any("bulamadım" in md.value for md in at.markdown)
+    assert any("bulamadım" in h.proto.body for h in at.get("html"))
 
 
 def test_gorevli_sifre_ve_karar(ortam):

@@ -6,6 +6,7 @@ import streamlit as st
 from openai import OpenAIError
 
 from sayfalar.ortak import hiz_izni, llm, llm_butcesi_al, yonetmelik
+from sayfalar.tema import cevap_html
 from yurtdesk.iz import rag_izi
 from yurtdesk.rag import RagCevap, cevapla
 
@@ -32,7 +33,7 @@ else:
 
 
 def _goster(c: RagCevap) -> None:
-    st.markdown(c.cevap)
+    st.html(cevap_html(c.cevap))
     if c.gecersiz_atiflar:
         st.warning(
             f"Cevap, getirilen maddeler arasında olmayan madde(ler)e atıf yapıyor: "

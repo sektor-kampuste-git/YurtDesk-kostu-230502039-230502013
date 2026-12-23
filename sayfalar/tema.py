@@ -59,6 +59,7 @@ CSS = """
 .yd-adimlar .red { border-color: var(--yd-acil); }
 .yd-adimlar [aria-current] { font-weight: 600; }
 
+.yd-cevap { margin: 0; line-height: 1.6; color: var(--yd-yazi); white-space: pre-wrap; overflow-wrap: anywhere; }
 .yd-mesaj { margin: 0; padding: 2px 0 2px 14px; border-left: 3px solid var(--yd-cizgi); color: var(--yd-yazi);
   white-space: pre-wrap; overflow-wrap: anywhere; }
 
@@ -137,6 +138,11 @@ def adimlar_html(durum: Durum) -> str:
         konum = ' aria-current="step"' if i == bulunulan else ""
         parcalar.append(f'<li class="{sinif}"{konum}>{ad}</li>')
     return f'<ol class="yd-adimlar">{"".join(parcalar)}</ol>'
+
+
+def cevap_html(metin: str) -> str:
+    """Model cevabı düz metindir; Markdown çizilseydi gizlenen bir talimat tıklanabilir bağlantı üretebilirdi."""
+    return f'<p class="yd-cevap">{escape(metin)}</p>'
 
 
 def mesaj_html(metin: str) -> str:

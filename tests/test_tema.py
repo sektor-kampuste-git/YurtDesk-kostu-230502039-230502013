@@ -105,3 +105,12 @@ def test_moduller_yeniden_yuklenince_acil_taninir():
     assert "yd-acil" in talep_html(t)
     assert gecikti_mi(EskiOncelik.ACIL, EskiDurum.BEKLEMEDE, SIMDI - timedelta(hours=2), SIMDI)
     assert "Reddedildi" in adimlar_html(EskiDurum.REDDEDILDI)
+
+
+def test_cevap_duz_metin_cizilir():
+    """Model cevabı Markdown/HTML olarak yorumlanmaz: gizlenen bağlantı tıklanamaz, resim yüklenmez."""
+    from sayfalar.tema import cevap_html
+
+    html = cevap_html("[tıkla](//sahte.example) ![x](//s.example/i) <a href='//s'>a</a> &#104;ttp [Madde 14]")
+    assert "<a" not in html and "<img" not in html and "&amp;#104;" in html
+    assert "[tıkla](//sahte.example)" in html and "[Madde 14]" in html

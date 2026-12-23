@@ -33,8 +33,9 @@ BULUNAMADI_CUMLESI = "Yönetmelikte bu soruya ilişkin bir hüküm bulamadım."
 _MADDE_BASLIGI = re.compile(r"^\s*(?:#+\s*)?madde\s+(\d+)\s*[-–—:.]?\s*(.*)$", re.IGNORECASE)
 _BOLUM_BASLIGI = re.compile(r"^\s*#+\s*(.*\bBÖLÜM\b.*)$", re.IGNORECASE)
 _ATIF = re.compile(r"madde\s+(\d+)", re.IGNORECASE)
-# Cevapta bağlantıya gerek yok; belgeye gizlenmiş bir talimatın oltalama adresi yazdırmasını kesin olarak engeller.
-_BAGLANTI = re.compile(r"\b(?:https?://|www\.)\S+|\b[\w-]+(?:\.[a-z]{2,})+/\S*", re.IGNORECASE)
+# Cevapta bağlantıya gerek yok; belgeye gizlenmiş bir talimatın oltalama adresi yazdırmasını zorlaştırır.
+# Asıl koruma arayüzdedir: cevap Markdown değil düz metin olarak çizilir (sayfalar/tema.py, cevap_html).
+_BAGLANTI = re.compile(r"\b(?:[a-z][a-z0-9+.-]*://|www\.)\S+|\b[\w-]+(?:\.[a-z]{2,})+/\S*", re.IGNORECASE)
 _KOSELI = re.compile(r"\[[^\]]*\]")
 
 _DURAK_KELIMELER = frozenset(
