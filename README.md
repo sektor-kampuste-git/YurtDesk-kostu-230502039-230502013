@@ -131,7 +131,7 @@ Ajanın yaptığı ve düzeltilen hatalar:
   fark edildi.
 - **Tema:** iki yazı tipini tek adreste isteyen ayar temanın tamamını sessizce kapattı; ekran görüntüsünde görüldü.
 
-Elle yazılan test: _takım dolduracak; yoksa "yok" yazılacak._
+Elle yazılan test: yok.
 
 ## Yol haritası ve bilinen eksikler
 

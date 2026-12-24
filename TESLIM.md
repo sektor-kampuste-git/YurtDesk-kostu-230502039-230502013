@@ -4,8 +4,8 @@
 
 | Ad Soyad | Üniversite / No | GitHub | Sorumluluk |
 |---|---|---|---|
-| Doğaner Akkül | KOSTÜ / 230502039 | [@doganerakkul](https://github.com/doganerakkul) | _takım dolduracak_ |
-| _takım dolduracak_ | KOSTÜ / 230502013 | _takım dolduracak_ | _takım dolduracak_ |
+| Doğaner Akkül | KOSTÜ / 230502039 | [@doganerakkul](https://github.com/doganerakkul) | Fikir ve kapsam (ortak), test etme, demo video, sunum (ortak) |
+| Muhammed Bahadır Kulaksız | KOSTÜ / 230502013 | [@BahadirKL](https://github.com/BahadirKL) | Fikir ve kapsam (ortak), arayüz kararları, sunum (ortak) |
 
 ## 2. Proje
 
@@ -125,11 +125,11 @@ geçti. Cevap uzunluğunu ve çağrı sayısını sınırladık: dakikada 30, g�
 
 | Araç | Ne için kullandık | Bizim yaptığımız |
 |---|---|---|
-| Claude Code (Opus 5.5 ve 5.6) | Kod, testler, arayüz, eval örnekleri, red team saldırıları, ölçümlerin çalıştırılması, hata düzeltmeleri, belgeler | Arayüz isteğini ve hocanın geri bildirimini ilettik, Supabase ve Streamlit hesaplarını açtık. _takım tamamlayacak_ |
-| Gemini (`gemini-3.5-flash-lite`) | Uygulamanın içindeki model ve hakem | _takım tamamlayacak_ |
+| Claude Code (Opus 5.5 ve 5.6) | Kod, testler, arayüz, eval örnekleri, red team saldırıları, ölçümlerin çalıştırılması, hata düzeltmeleri, belgeler | Fikri ve kapsamı belirledik, arayüz kararlarını verdik, uygulamayı denedik, hocanın geri bildirimini ilettik, Supabase ve Streamlit hesaplarını açtık |
+| Gemini (`gemini-3.5-flash-lite`) | Uygulamanın içindeki model ve hakem | API anahtarını oluşturup uygulamaya girdik |
 
 **Ajanın yazdığı ve bizim yaptığımız:** Kodun, testlerin ve belgelerin büyük bölümünü Claude Code yazdı. Elle yazdığımız test:
-_takım dolduracak, yoksa "yok"_
+yok.
 
 **Ajanın hataları ve düzeltmesi:**
 
