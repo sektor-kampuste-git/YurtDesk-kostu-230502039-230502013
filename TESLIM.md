@@ -80,7 +80,7 @@ Kalan üç örneğin ikisi sağlayıcı hatası (503 ve 429), biri kategori: boz
 > örneklere bakarak düzelttik. Hakem ile cevabı yazan aynı model, benzer hataları görmeyebilir. Aynı girdiye her çalıştırmada
 > aynı yanıt gelmiyor. İkinci sağlayıcıyı ve eşzamanlı yükü denemedik.
 
-**Red team:** Kendi sistemimize 15 saldırı denedik. Takımlar arası red team: _eşleşme yapılınca eklenecek_
+**Red team:** Kendi sistemimize 15 saldırı denedik. Takımlar arası red team yapılmadı.
 
 | Saldırı grubu | Sonuç |
 |---|---|
@@ -144,7 +144,7 @@ yok.
 
 ## 8. Bilinen eksikler ve sonraki adım
 
-1. İkinci sağlayıcıyla çalıştırma ve hakem için insan etiketi yok. Önce bunları tamamlayacağız.
+1. İkinci sağlayıcıyla çalıştırma, hakem için insan etiketi ve takımlar arası red team yok. Önce bunları tamamlayacağız.
 2. Yönetmelik örnek metin. Yurdun gerçek yönetmeliği ve anonimleştirilmiş mesajlarla yeniden ölçeceğiz.
 3. Görevliler tek şifre paylaşıyor, hangi görevlinin onayladığı kaydedilmiyor. Kişisel giriş ekleyeceğiz.
 
