@@ -16,7 +16,7 @@ Projeyi tek bilgisayarda birlikte yaptık, bu yüzden commit'ler Doğaner'in ad�
 - **Tek cümle:** Yurt öğrencilerinin serbest metinle yazdığı arızaları tipli kayda çeviren, yurt kurallarını madde
   göstererek açıklayan ve son kararı görevliye bırakan bir yapay zeka uygulaması.
 - **Canlı demo:** <https://yurtdesk-kostu.streamlit.app>
-- **Demo video:** _eklenecek_
+- **Demo video:** <https://youtu.be/0OOghGJCC48> (1:30)
 - **Repo:** <https://github.com/sektor-kampuste-git/YurtDesk-kostu-230502039-230502013>
 - **Kullanım senaryosu özeti:** [docs/kullanim_senaryosu.md](docs/kullanim_senaryosu.md)
 - **Model kartı:** [docs/model_karti.md](docs/model_karti.md)
