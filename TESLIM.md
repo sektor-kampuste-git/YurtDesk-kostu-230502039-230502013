@@ -7,6 +7,9 @@
 | Doğaner Akkül | KOSTÜ / 230502039 | [@doganerakkul](https://github.com/doganerakkul) | Fikir ve kapsam (ortak), test etme, demo video, sunum (ortak) |
 | Muhammed Bahadır Kulaksız | KOSTÜ / 230502013 | [@BahadirKL](https://github.com/BahadirKL) | Fikir ve kapsam (ortak), arayüz kararları, sunum (ortak) |
 
+Projeyi tek bilgisayarda birlikte yaptık, bu yüzden commit'ler Doğaner'in adıyla görünüyor. 24.12.2026'dan itibaren ortak
+çalıştığımız commit'lerde Bahadır'ı `Co-authored-by` satırıyla belirtiyoruz.
+
 ## 2. Proje
 
 - **Ad:** YurtDesk, yapay zeka destekli yurt asistanı
