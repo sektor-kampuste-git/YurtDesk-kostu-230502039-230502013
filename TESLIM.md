@@ -130,6 +130,7 @@ geçti. Cevap uzunluğunu ve çağrı sayısını sınırladık: dakikada 30, g�
 |---|---|---|
 | Claude Code (Opus 5.5 ve 5.6) | Kod, testler, arayüz, eval örnekleri, red team saldırıları, ölçümlerin çalıştırılması, hata düzeltmeleri, belgeler | Fikri ve kapsamı belirledik, arayüz kararlarını verdik, uygulamayı denedik, hocanın geri bildirimini ilettik, Supabase ve Streamlit hesaplarını açtık |
 | Gemini (`gemini-3.5-flash-lite`) | Uygulamanın içindeki model ve hakem | API anahtarını oluşturup uygulamaya girdik |
+| Claude Code ve Cartesia (`sonic-3.5`, yapay ses) | Demo videosunun kurgusu, altyazısı, müziği, anlatım metni ve seslendirmesi | Ekran kaydını aldık, kurgunun nasıl olacağını belirledik |
 
 **Ajanın yazdığı ve bizim yaptığımız:** Kodun, testlerin ve belgelerin büyük bölümünü Claude Code yazdı. Elle yazdığımız test:
 yok.

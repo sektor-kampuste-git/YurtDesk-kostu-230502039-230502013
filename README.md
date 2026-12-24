@@ -122,6 +122,7 @@ Gerekçeler: [kullanım senaryosu](docs/kullanim_senaryosu.md) · [model kartı]
 
 Kodun, testlerin, eval setlerinin ve bu belgelerin büyük bölümü **Claude Code** (Claude Opus 5.5 ve 5.6) ile yazıldı;
 commit'lerdeki `Co-Authored-By` satırları bunu gösterir. Uygulamanın kendisi `gemini-3.5-flash-lite` kullanır.
+Demo videosunun ekran kaydı bize ait; kurgusunu, müziğini ve anlatım metnini Claude Code hazırladı, ses Cartesia'nın yapay sesi.
 
 Ajanın yaptığı ve düzeltilen hatalar:
 
