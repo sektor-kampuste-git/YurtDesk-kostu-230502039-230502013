@@ -17,6 +17,7 @@ Projeyi tek bilgisayarda birlikte yaptık, bu yüzden commit'ler Doğaner'in ad�
   göstererek açıklayan ve son kararı görevliye bırakan bir yapay zeka uygulaması.
 - **Canlı demo:** <https://yurtdesk-kostu.streamlit.app>
 - **Demo video:** <https://youtu.be/0OOghGJCC48> (1:30)
+- **Sunum videosu:** <https://youtu.be/Q4F5BUAm49A> (2:56)
 - **Repo:** <https://github.com/sektor-kampuste-git/YurtDesk-kostu-230502039-230502013>
 - **Kullanım senaryosu özeti:** [docs/kullanim_senaryosu.md](docs/kullanim_senaryosu.md)
 - **Model kartı:** [docs/model_karti.md](docs/model_karti.md)
@@ -130,7 +131,7 @@ geçti. Cevap uzunluğunu ve çağrı sayısını sınırladık: dakikada 30, g�
 |---|---|---|
 | Claude Code (Opus 5.5 ve 5.6) | Kod, testler, arayüz, eval örnekleri, red team saldırıları, ölçümlerin çalıştırılması, hata düzeltmeleri, belgeler | Fikri ve kapsamı belirledik, arayüz kararlarını verdik, uygulamayı denedik, hocanın geri bildirimini ilettik, Supabase ve Streamlit hesaplarını açtık |
 | Gemini (`gemini-3.5-flash-lite`) | Uygulamanın içindeki model ve hakem | API anahtarını oluşturup uygulamaya girdik |
-| Claude Code ve Cartesia (`sonic-3.5`, yapay ses) | Demo videosunun kurgusu, altyazısı, müziği, anlatım metni ve seslendirmesi | Ekran kaydını aldık, kurgunun nasıl olacağını belirledik |
+| Claude Code ve Cartesia (`sonic-3.5`, yapay ses) | Demo ve sunum videolarının kurgusu, slaytları, altyazısı, müziği, anlatım metni ve seslendirmesi | Ekran kaydını aldık, kurgunun nasıl olacağını belirledik |
 
 **Ajanın yazdığı ve bizim yaptığımız:** Kodun, testlerin ve belgelerin büyük bölümünü Claude Code yazdı. Elle yazdığımız test:
 yok.

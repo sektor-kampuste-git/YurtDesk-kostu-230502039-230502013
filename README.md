@@ -5,7 +5,8 @@
 Yurt öğrencilerinin serbest metinle yazdığı arızaları tipli kayda çeviren ve yurt kurallarını madde göstererek açıklayan,
 son kararı görevliye bırakan yurt asistanı.
 
-**Canlı demo:** <https://yurtdesk-kostu.streamlit.app> · **Video:** <https://youtu.be/0OOghGJCC48> · **Durum:** çalışan prototip, örnek yönetmelikle
+**Canlı demo:** <https://yurtdesk-kostu.streamlit.app> · **Demo video:** <https://youtu.be/0OOghGJCC48> ·
+**Sunum videosu:** <https://youtu.be/Q4F5BUAm49A> · **Durum:** çalışan prototip, örnek yönetmelikle
 
 ![Arıza bildirme ekranı: serbest metin solda, çıkarılan acil elektrik talebi sağda](docs/ekran.jpg)
 
@@ -122,7 +123,8 @@ Gerekçeler: [kullanım senaryosu](docs/kullanim_senaryosu.md) · [model kartı]
 
 Kodun, testlerin, eval setlerinin ve bu belgelerin büyük bölümü **Claude Code** (Claude Opus 5.5 ve 5.6) ile yazıldı;
 commit'lerdeki `Co-Authored-By` satırları bunu gösterir. Uygulamanın kendisi `gemini-3.5-flash-lite` kullanır.
-Demo videosunun ekran kaydı bize ait; kurgusunu, müziğini ve anlatım metnini Claude Code hazırladı, ses Cartesia'nın yapay sesi.
+Demo ve sunum videolarındaki ekran kaydı bize ait; kurguyu, slaytları, müziği ve anlatım metnini Claude Code hazırladı, ses
+Cartesia'nın yapay sesi.
 
 Ajanın yaptığı ve düzeltilen hatalar:
 
